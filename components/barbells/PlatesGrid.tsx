@@ -25,7 +25,7 @@ export default function PlatesGrid({
         </Text>
         <View style={[styles.pill, { backgroundColor: colors.card }]}>
           <Text style={[styles.pillText, { color: colors.textSecondary }]}>
-            Pairs owned
+            Plates owned
           </Text>
         </View>
       </View>
