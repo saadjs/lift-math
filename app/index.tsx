@@ -1,3 +1,4 @@
+import { useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { useEffect, useRef } from "react";
 import { Animated, Pressable, StyleSheet, Text, View } from "react-native";
@@ -7,6 +8,7 @@ export default function Index() {
   const heroOpacity = useRef(new Animated.Value(0)).current;
   const heroTranslate = useRef(new Animated.Value(18)).current;
   const ctaOpacity = useRef(new Animated.Value(0)).current;
+  const router = useRouter();
 
   useEffect(() => {
     Animated.sequence([
@@ -65,7 +67,10 @@ export default function Index() {
             <Text style={styles.ctaText}>Get Started</Text>
             <SymbolView name="arrow.right" size={16} tintColor="#f8fbff" />
           </Pressable>
-          <Pressable style={styles.skipButton}>
+          <Pressable
+            style={styles.skipButton}
+            onPress={() => router.push("/barbells")}
+          >
             <Text style={styles.skipText}>Skip intro</Text>
           </Pressable>
         </Animated.View>
