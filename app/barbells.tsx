@@ -157,7 +157,7 @@ export default function Barbells() {
           >
             {barbells.map((barbell) => {
               const isSelected = selectedBar === barbell.id;
-              const unitLabel = unit === "lbs" ? "lbs" : "kg";
+              const unitLabel = unit === "lbs" ? "LBS" : "KG";
               return (
                 <Pressable
                   key={barbell.id}
@@ -167,44 +167,74 @@ export default function Barbells() {
                     { backgroundColor: colors.barbellCard },
                     isSelected && {
                       borderColor: colors.accent,
-                      borderWidth: 1,
+                      borderWidth: 2,
                       backgroundColor: colors.barbellCardSelected,
                     },
                   ]}
                 >
-                  <View
-                    style={[
-                      styles.barbellImage,
-                      { backgroundColor: colors.barbellImage },
-                    ]}
-                  >
+                  {isSelected && (
                     <View
                       style={[
-                        styles.barbellImageInner,
-                        { backgroundColor: colors.imageInner },
+                        styles.selectedTag,
+                        { backgroundColor: colors.accent },
                       ]}
-                    />
-                    {isSelected && (
-                      <View
+                    >
+                      <Text
                         style={[
-                          styles.selectedTag,
-                          { backgroundColor: colors.accent },
+                          styles.selectedTagText,
+                          { color: colors.primaryText },
                         ]}
                       >
-                        <Text
-                          style={[
-                            styles.selectedTagText,
-                            { color: colors.primaryText },
-                          ]}
-                        >
-                          SELECTED
-                        </Text>
-                      </View>
-                    )}
+                        SELECTED
+                      </Text>
+                    </View>
+                  )}
+
+                  <View style={styles.barbellVisual}>
+                    <View style={styles.barbellShaft}>
+                      {[
+                        -20, -5, 10, 25, 40, 55, 70, 85, 100, 115, 130, 145,
+                      ].map((offset) => (
+                        <View
+                          key={offset}
+                          style={[styles.barbellShaftTexture, { left: offset }]}
+                        />
+                      ))}
+                    </View>
+                    <View
+                      style={[
+                        styles.barbellCollar,
+                        {
+                          height:
+                            barbell.weight.lbs >= 45
+                              ? 48
+                              : barbell.weight.lbs >= 35
+                                ? 40
+                                : 32,
+                        },
+                      ]}
+                    >
+                      <View style={styles.barbellCollarLine} />
+                      <View style={styles.barbellCollarLine} />
+                    </View>
+                    <View style={styles.barbellSleeve} />
                   </View>
-                  <Text style={[styles.barbellLabel, { color: colors.text }]}>
-                    {barbell.name} {barbell.weight[unit]} {unitLabel}
-                  </Text>
+
+                  <View style={styles.barbellContent}>
+                    <Text
+                      style={[styles.barbellName, { color: colors.text }]}
+                      numberOfLines={1}
+                      adjustsFontSizeToFit
+                    >
+                      {barbell.name.replace(" Barbell", "").replace(" Bar", "")}
+                    </Text>
+                    <Text
+                      style={[styles.barbellWeight, { color: colors.accent }]}
+                    >
+                      {barbell.weight[unit]}{" "}
+                      <Text style={styles.barbellUnit}>{unitLabel}</Text>
+                    </Text>
+                  </View>
                 </Pressable>
               );
             })}
@@ -481,21 +511,86 @@ const styles = StyleSheet.create({
     gap: 14,
   },
   barbellCard: {
-    width: 240,
-    borderRadius: 22,
-    padding: 12,
-  },
-  barbellImage: {
-    height: 110,
-    borderRadius: 16,
+    width: 200,
+    height: 150,
+    borderRadius: 24,
+    padding: 16,
+    justifyContent: "space-between",
+    borderWidth: 2,
+    borderColor: "transparent",
     overflow: "hidden",
-    alignItems: "center",
-    justifyContent: "center",
   },
-  barbellImageInner: {
-    width: 180,
-    height: 56,
-    borderRadius: 14,
+  barbellVisual: {
+    position: "absolute",
+    top: "50%",
+    left: -20,
+    right: -20,
+    height: 60,
+    marginTop: -30,
+    flexDirection: "row",
+    alignItems: "center",
+    opacity: 1,
+  },
+  barbellShaft: {
+    width: 160,
+    height: 14,
+    backgroundColor: "#374151",
+    overflow: "hidden",
+    position: "relative",
+  },
+  barbellShaftTexture: {
+    position: "absolute",
+    top: -10,
+    width: 6,
+    height: 40,
+    backgroundColor: "rgba(255,255,255,0.1)",
+    transform: [{ rotate: "30deg" }],
+  },
+  barbellCollar: {
+    width: 18,
+    height: 48,
+    borderRadius: 2,
+    backgroundColor: "#e5e7eb",
+    borderWidth: 1,
+    borderColor: "#d1d5db",
+    flexDirection: "row",
+    justifyContent: "space-evenly",
+    alignItems: "center",
+    shadowColor: "#000",
+    shadowOpacity: 0.15,
+    shadowOffset: { width: 2, height: 0 },
+    shadowRadius: 4,
+    zIndex: 1,
+  },
+  barbellCollarLine: {
+    width: 2,
+    height: "70%",
+    backgroundColor: "#9ca3af",
+    borderRadius: 1,
+  },
+  barbellSleeve: {
+    flex: 1,
+    height: 14,
+    backgroundColor: "#bcc7d4",
+  },
+  barbellContent: {
+    flex: 1,
+    justifyContent: "flex-end",
+  },
+  barbellName: {
+    fontSize: 22,
+    fontWeight: "800",
+    marginBottom: 4,
+  },
+  barbellWeight: {
+    fontSize: 32,
+    fontWeight: "900",
+    letterSpacing: -1,
+  },
+  barbellUnit: {
+    fontSize: 16,
+    fontWeight: "700",
+    letterSpacing: 1,
   },
   selectedTag: {
     position: "absolute",
@@ -504,16 +599,12 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     paddingVertical: 4,
     paddingHorizontal: 10,
+    zIndex: 1,
   },
   selectedTagText: {
     fontSize: 10,
     fontWeight: "700",
     letterSpacing: 0.6,
-  },
-  barbellLabel: {
-    marginTop: 12,
-    fontSize: 14,
-    fontWeight: "600",
   },
   sectionRow: {
     marginTop: 22,
