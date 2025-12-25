@@ -15,7 +15,10 @@
         "tinted": "./assets/images/ios-tinted.png"
       },
       "appleTeamId": "2ZPA772V9V",
-      "bundleIdentifier": "sh.saad.lift-math"
+      "bundleIdentifier": "sh.saad.lift-math",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "plugins": [
       "expo-router",
@@ -36,6 +39,12 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "e92b0406-dc65-4123-9b44-bbcd0931c35b"
+      }
     }
   }
 }
