@@ -1,10 +1,12 @@
 import { useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { useEffect, useRef } from "react";
-import { Animated, Pressable, StyleSheet, Text, View } from "react-native";
+import { Animated, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useThemeColor } from "../utils/theme";
 
 export default function Index() {
+  const colors = useThemeColor();
   const heroOpacity = useRef(new Animated.Value(0)).current;
   const heroTranslate = useRef(new Animated.Value(18)).current;
   const ctaOpacity = useRef(new Animated.Value(0)).current;
@@ -33,12 +35,12 @@ export default function Index() {
   }, [ctaOpacity, heroOpacity, heroTranslate]);
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
       <View style={styles.background}>
-        <View style={styles.haloTop} />
-        <View style={styles.haloBottom} />
+        <View style={[styles.haloTop, { backgroundColor: colors.haloTop }]} />
+        <View style={[styles.haloBottom, { backgroundColor: colors.haloBottom }]} />
       </View>
-      <View style={styles.container}>
+      <ScrollView contentContainerStyle={styles.scrollContainer} showsVerticalScrollIndicator={false}>
         <Animated.View
           style={[
             styles.hero,
@@ -48,33 +50,33 @@ export default function Index() {
             },
           ]}
         >
-          <View style={styles.imageFrame}>
-            <View style={styles.imageInner} />
+          <View style={[styles.imageFrame, { backgroundColor: colors.imageFrame }]}>
+            <View style={[styles.imageInner, { backgroundColor: colors.imageInner }]} />
           </View>
-          <Text style={styles.title}>
+          <Text style={[styles.title, { color: colors.text }]}>
             Welcome to{" "}
-            <Text style={styles.titleAccent}>Barbell{"\n"}Loader</Text>
+            <Text style={[styles.titleAccent, { color: colors.accent }]}>Barbell{"\n"}Loader</Text>
           </Text>
-          <Text style={styles.subtitle}>
+          <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
             Load the bar perfectly.{"\n"}Every time.
           </Text>
         </Animated.View>
         <Animated.View style={{ opacity: ctaOpacity }}>
           <Pressable
-            style={styles.ctaButton}
+            style={[styles.ctaButton, { backgroundColor: colors.primary }]}
             onPress={() => router.push("/onboarding")}
           >
-            <Text style={styles.ctaText}>Get Started</Text>
-            <SymbolView name="arrow.right" size={16} tintColor="#f8fbff" />
+            <Text style={[styles.ctaText, { color: colors.primaryText }]}>Get Started</Text>
+            <SymbolView name="arrow.right" size={16} tintColor={colors.primaryText} />
           </Pressable>
           <Pressable
             style={styles.skipButton}
             onPress={() => router.push("/barbells")}
           >
-            <Text style={styles.skipText}>Skip intro</Text>
+            <Text style={[styles.skipText, { color: colors.textSecondary }]}>Skip intro</Text>
           </Pressable>
         </Animated.View>
-      </View>
+      </ScrollView>
     </SafeAreaView>
   );
 }
@@ -82,7 +84,6 @@ export default function Index() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: "#0b1420",
   },
   background: {
     ...StyleSheet.absoluteFillObject,
@@ -94,7 +95,6 @@ const styles = StyleSheet.create({
     width: 240,
     height: 240,
     borderRadius: 120,
-    backgroundColor: "#1a3a52",
     opacity: 0.5,
   },
   haloBottom: {
@@ -104,13 +104,13 @@ const styles = StyleSheet.create({
     width: 280,
     height: 280,
     borderRadius: 140,
-    backgroundColor: "#102a3b",
     opacity: 0.65,
   },
-  container: {
-    flex: 1,
+  scrollContainer: {
+    flexGrow: 1,
     paddingHorizontal: 24,
     justifyContent: "center",
+    paddingBottom: 40,
   },
   hero: {
     alignItems: "center",
@@ -119,7 +119,6 @@ const styles = StyleSheet.create({
     width: 256,
     height: 256,
     borderRadius: 28,
-    backgroundColor: "#1a2a38",
     alignItems: "center",
     justifyContent: "center",
     shadowColor: "#0b0f16",
@@ -132,30 +131,25 @@ const styles = StyleSheet.create({
     width: 210,
     height: 210,
     borderRadius: 22,
-    backgroundColor: "#2db1c6",
   },
   title: {
     marginTop: 28,
     fontSize: 30,
     lineHeight: 36,
-    color: "#f4f7fb",
     fontWeight: "800",
     textAlign: "center",
   },
   titleAccent: {
-    color: "#2b7bff",
     fontWeight: "800",
   },
   subtitle: {
     marginTop: 12,
     fontSize: 16,
     lineHeight: 24,
-    color: "#9eb0c3",
     textAlign: "center",
   },
   ctaButton: {
     marginTop: 40,
-    backgroundColor: "#1976ff",
     borderRadius: 999,
     paddingVertical: 16,
     paddingHorizontal: 28,
@@ -166,7 +160,6 @@ const styles = StyleSheet.create({
   },
   ctaText: {
     fontSize: 16,
-    color: "#f8fbff",
     letterSpacing: 0.2,
   },
   skipButton: {
@@ -176,7 +169,6 @@ const styles = StyleSheet.create({
   },
   skipText: {
     fontSize: 13,
-    color: "#7f94a8",
     letterSpacing: 0.2,
   },
 });

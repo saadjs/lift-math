@@ -4,25 +4,23 @@ import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { plateWeights } from "../utils/plates";
+import { useThemeColor } from "../utils/theme";
 
 const barbells = [
   {
     id: "standard-45",
     name: "Standard Barbell",
     weight: { lbs: 45, kgs: 20 },
-    imageTone: "#1a2a3a",
   },
   {
     id: "35",
     name: "Standard Bar",
     weight: { lbs: 35, kgs: 15 },
-    imageTone: "#1a2330",
   },
   {
     id: "training-25",
     name: "Training Bar",
     weight: { lbs: 25, kgs: 10 },
-    imageTone: "#1b2636",
   },
 ];
 
@@ -38,6 +36,7 @@ const plateOptions = {
 };
 
 export default function Barbells() {
+  const colors = useThemeColor();
   const router = useRouter();
   const [unit, setUnit] = useState<"lbs" | "kgs">("lbs");
   const [selectedBar, setSelectedBar] = useState("standard-45");
@@ -66,36 +65,36 @@ export default function Barbells() {
   };
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <View style={styles.background} />
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
+      <View style={[styles.background, { backgroundColor: colors.background }]} />
       <View style={styles.container}>
         <View style={styles.headerRow}>
-          <Pressable style={styles.backButton} onPress={() => router.back()}>
-            <SymbolView name="chevron.left" size={18} tintColor="#f4f7fb" />
+          <Pressable style={[styles.backButton, { backgroundColor: colors.card }]} onPress={() => router.back()}>
+            <SymbolView name="chevron.left" size={18} tintColor={colors.text} />
           </Pressable>
-          <Text style={styles.headerTitle}>Gym Profile</Text>
-          <View style={styles.unitToggle}>
+          <Text style={[styles.headerTitle, { color: colors.text }]}>Gym Profile</Text>
+          <View style={[styles.unitToggle, { backgroundColor: colors.card }]}>
             <Pressable
-              style={[styles.unitPill, unit === "lbs" && styles.unitPillActive]}
+              style={[styles.unitPill, unit === "lbs" && { backgroundColor: colors.accent }]}
               onPress={() => setUnit("lbs")}
             >
               <Text
                 style={[
                   styles.unitText,
-                  unit === "lbs" && styles.unitTextActive,
+                  { color: unit === "lbs" ? colors.primaryText : colors.textSecondary },
                 ]}
               >
                 LBS
               </Text>
             </Pressable>
             <Pressable
-              style={[styles.unitPill, unit === "kgs" && styles.unitPillActive]}
+              style={[styles.unitPill, unit === "kgs" && { backgroundColor: colors.accent }]}
               onPress={() => setUnit("kgs")}
             >
               <Text
                 style={[
                   styles.unitText,
-                  unit === "kgs" && styles.unitTextActive,
+                  { color: unit === "kgs" ? colors.primaryText : colors.textSecondary },
                 ]}
               >
                 KGS
@@ -105,8 +104,8 @@ export default function Barbells() {
         </View>
 
         <ScrollView showsVerticalScrollIndicator={false}>
-          <Text style={styles.sectionTitle}>Select Barbell</Text>
-          <Text style={styles.sectionHint}>Tap a bar to switch anytime.</Text>
+          <Text style={[styles.sectionTitle, { color: colors.text }]}>Select Barbell</Text>
+          <Text style={[styles.sectionHint, { color: colors.textSecondary }]}>Tap a bar to switch anytime.</Text>
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
@@ -121,23 +120,24 @@ export default function Barbells() {
                   onPress={() => setSelectedBar(barbell.id)}
                   style={[
                     styles.barbellCard,
-                    isSelected && styles.barbellCardSelected,
+                    { backgroundColor: colors.barbellCard },
+                    isSelected && { borderColor: colors.accent, borderWidth: 1, backgroundColor: colors.barbellCardSelected },
                   ]}
                 >
                   <View
                     style={[
                       styles.barbellImage,
-                      { backgroundColor: barbell.imageTone },
+                      { backgroundColor: colors.barbellImage },
                     ]}
                   >
-                    <View style={styles.barbellImageInner} />
+                    <View style={[styles.barbellImageInner, { backgroundColor: colors.imageInner }]} />
                     {isSelected && (
-                      <View style={styles.selectedTag}>
-                        <Text style={styles.selectedTagText}>SELECTED</Text>
+                      <View style={[styles.selectedTag, { backgroundColor: colors.accent }]}>
+                        <Text style={[styles.selectedTagText, { color: colors.primaryText }]}>SELECTED</Text>
                       </View>
                     )}
                   </View>
-                  <Text style={styles.barbellLabel}>
+                  <Text style={[styles.barbellLabel, { color: colors.text }]}>
                     {barbell.name} {barbell.weight[unit]} {unitLabel}
                   </Text>
                 </Pressable>
@@ -146,34 +146,34 @@ export default function Barbells() {
           </ScrollView>
 
           <View style={styles.sectionRow}>
-            <Text style={styles.sectionTitle}>Available Plates</Text>
-            <View style={styles.pill}>
-              <Text style={styles.pillText}>Pairs owned</Text>
+            <Text style={[styles.sectionTitle, { color: colors.text }]}>Available Plates</Text>
+            <View style={[styles.pill, { backgroundColor: colors.card }]}>
+              <Text style={[styles.pillText, { color: colors.textSecondary }]}>Pairs owned</Text>
             </View>
           </View>
 
           <View style={styles.platesGrid}>
             {plateOptions[unit].map((plate) => (
-              <View key={plate.id} style={styles.plateCard}>
-                <View style={styles.plateCircle}>
-                  <Text style={styles.plateValue}>{plate.label}</Text>
-                  <Text style={styles.plateUnit}>{unit.toUpperCase()}</Text>
+              <View key={plate.id} style={[styles.plateCard, { backgroundColor: colors.plateCard }]}>
+                <View style={[styles.plateCircle, { backgroundColor: colors.plateCircle, borderColor: colors.border }]}>
+                  <Text style={[styles.plateValue, { color: colors.text }]}>{plate.label}</Text>
+                  <Text style={[styles.plateUnit, { color: colors.textSecondary }]}>{unit.toUpperCase()}</Text>
                 </View>
                 <View style={styles.plateControls}>
                   <Pressable
-                    style={styles.controlButton}
+                    style={[styles.controlButton, { backgroundColor: colors.controlButton }]}
                     onPress={() => updatePlate(plate.id, -1)}
                   >
-                    <SymbolView name="minus" size={14} tintColor="#9eb0c3" />
+                    <SymbolView name="minus" size={14} tintColor={colors.textSecondary} />
                   </Pressable>
-                  <Text style={styles.controlValue}>
+                  <Text style={[styles.controlValue, { color: colors.text }]}>
                     {plateCounts[unit][plate.id] ?? 0}
                   </Text>
                   <Pressable
-                    style={[styles.controlButton, styles.controlButtonActive]}
+                    style={[styles.controlButton, { backgroundColor: colors.accent }]}
                     onPress={() => updatePlate(plate.id, 1)}
                   >
-                    <SymbolView name="plus" size={14} tintColor="#f4f7fb" />
+                    <SymbolView name="plus" size={14} tintColor={colors.primaryText} />
                   </Pressable>
                 </View>
               </View>
@@ -182,15 +182,15 @@ export default function Barbells() {
         </ScrollView>
 
         <Pressable
-          style={styles.primaryButton}
+          style={[styles.primaryButton, { backgroundColor: colors.primary }]}
           onPress={() => router.push("/calculator")}
         >
           <SymbolView
             name="checkmark.circle.fill"
             size={20}
-            tintColor="#f8fbff"
+            tintColor={colors.primaryText}
           />
-          <Text style={styles.primaryText}>Save Equipment</Text>
+          <Text style={[styles.primaryText, { color: colors.primaryText }]}>Save Equipment</Text>
         </Pressable>
         <Pressable
           style={styles.secondaryButton}
@@ -206,7 +206,7 @@ export default function Barbells() {
             });
           }}
         >
-          <Text style={styles.secondaryText}>Reset selection</Text>
+          <Text style={[styles.secondaryText, { color: colors.textSecondary }]}>Reset selection</Text>
         </Pressable>
       </View>
     </SafeAreaView>
@@ -216,11 +216,9 @@ export default function Barbells() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: "#0b1420",
   },
   background: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: "#0b1420",
   },
   container: {
     flex: 1,
@@ -236,18 +234,15 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: "#141f2b",
     alignItems: "center",
     justifyContent: "center",
   },
   headerTitle: {
     fontSize: 16,
     fontWeight: "600",
-    color: "#d6dde6",
   },
   unitToggle: {
     flexDirection: "row",
-    backgroundColor: "#141f2b",
     borderRadius: 999,
     padding: 3,
     gap: 4,
@@ -257,27 +252,18 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     borderRadius: 999,
   },
-  unitPillActive: {
-    backgroundColor: "#2b7bff",
-  },
   unitText: {
     fontSize: 11,
     fontWeight: "700",
-    color: "#7f94a8",
     letterSpacing: 0.6,
-  },
-  unitTextActive: {
-    color: "#f8fbff",
   },
   sectionTitle: {
     fontSize: 20,
     fontWeight: "700",
-    color: "#f4f7fb",
   },
   sectionHint: {
     marginTop: 6,
     fontSize: 13,
-    color: "#7f94a8",
   },
   barbellRow: {
     marginTop: 16,
@@ -286,19 +272,12 @@ const styles = StyleSheet.create({
   },
   barbellCard: {
     width: 240,
-    backgroundColor: "#111b27",
     borderRadius: 22,
     padding: 12,
-  },
-  barbellCardSelected: {
-    borderWidth: 1,
-    borderColor: "#2b7bff",
-    backgroundColor: "#152335",
   },
   barbellImage: {
     height: 110,
     borderRadius: 16,
-    backgroundColor: "#1a2a3a",
     overflow: "hidden",
     alignItems: "center",
     justifyContent: "center",
@@ -307,13 +286,11 @@ const styles = StyleSheet.create({
     width: 180,
     height: 56,
     borderRadius: 14,
-    backgroundColor: "rgba(255,255,255,0.04)",
   },
   selectedTag: {
     position: "absolute",
     right: 12,
     top: 12,
-    backgroundColor: "#2b7bff",
     borderRadius: 999,
     paddingVertical: 4,
     paddingHorizontal: 10,
@@ -321,14 +298,12 @@ const styles = StyleSheet.create({
   selectedTagText: {
     fontSize: 10,
     fontWeight: "700",
-    color: "#f8fbff",
     letterSpacing: 0.6,
   },
   barbellLabel: {
     marginTop: 12,
     fontSize: 14,
     fontWeight: "600",
-    color: "#f4f7fb",
   },
   sectionRow: {
     marginTop: 22,
@@ -337,7 +312,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   pill: {
-    backgroundColor: "#141f2b",
     borderRadius: 999,
     paddingVertical: 6,
     paddingHorizontal: 12,
@@ -345,7 +319,6 @@ const styles = StyleSheet.create({
   pillText: {
     fontSize: 11,
     fontWeight: "600",
-    color: "#7f94a8",
     letterSpacing: 0.5,
   },
   platesGrid: {
@@ -356,7 +329,6 @@ const styles = StyleSheet.create({
   },
   plateCard: {
     width: "47%",
-    backgroundColor: "#111b27",
     borderRadius: 20,
     paddingVertical: 14,
     alignItems: "center",
@@ -365,23 +337,19 @@ const styles = StyleSheet.create({
     width: 76,
     height: 76,
     borderRadius: 38,
-    backgroundColor: "#0b1420",
     borderWidth: 1,
-    borderColor: "#1d2c3a",
     alignItems: "center",
     justifyContent: "center",
   },
   plateValue: {
     fontSize: 18,
     fontWeight: "700",
-    color: "#f4f7fb",
   },
   plateUnit: {
     marginTop: 2,
     fontSize: 10,
     fontWeight: "700",
     letterSpacing: 1,
-    color: "#7f94a8",
   },
   plateControls: {
     marginTop: 12,
@@ -393,24 +361,18 @@ const styles = StyleSheet.create({
     width: 30,
     height: 30,
     borderRadius: 15,
-    backgroundColor: "#0f1a26",
     alignItems: "center",
     justifyContent: "center",
-  },
-  controlButtonActive: {
-    backgroundColor: "#2b7bff",
   },
   controlValue: {
     minWidth: 22,
     textAlign: "center",
     fontSize: 14,
     fontWeight: "600",
-    color: "#f4f7fb",
   },
   primaryButton: {
     marginTop: 18,
     marginBottom: 18,
-    backgroundColor: "#1976ff",
     borderRadius: 999,
     paddingVertical: 16,
     alignItems: "center",
@@ -421,7 +383,6 @@ const styles = StyleSheet.create({
   primaryText: {
     fontSize: 16,
     fontWeight: "700",
-    color: "#f8fbff",
   },
   secondaryButton: {
     marginTop: 2,
@@ -432,7 +393,6 @@ const styles = StyleSheet.create({
   secondaryText: {
     fontSize: 13,
     fontWeight: "600",
-    color: "#7f94a8",
     letterSpacing: 0.2,
   },
 });
