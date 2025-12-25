@@ -87,6 +87,10 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 16,
     fontWeight: "600",
+    position: "absolute",
+    left: 0,
+    right: 0,
+    textAlign: "center",
   },
   unitToggle: {
     flexDirection: "row",
