@@ -3,7 +3,7 @@ import { SymbolView } from "expo-symbols";
 import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { plateWeights } from "../utils/plates";
+import { getPlateColor, getPlateTextColor, plateWeights } from "../utils/plates";
 import { useThemeColor } from "../utils/theme";
 
 const barbells = [
@@ -153,31 +153,38 @@ export default function Barbells() {
           </View>
 
           <View style={styles.platesGrid}>
-            {plateOptions[unit].map((plate) => (
-              <View key={plate.id} style={[styles.plateCard, { backgroundColor: colors.plateCard }]}>
-                <View style={[styles.plateCircle, { backgroundColor: colors.plateCircle, borderColor: colors.border }]}>
-                  <Text style={[styles.plateValue, { color: colors.text }]}>{plate.label}</Text>
-                  <Text style={[styles.plateUnit, { color: colors.textSecondary }]}>{unit.toUpperCase()}</Text>
+            {plateOptions[unit].map((plate) => {
+              const unitUpper = unit === "lbs" ? "LBS" : "KG";
+              const plateNum = Number(plate.id);
+              const plateColor = getPlateColor(unitUpper, plateNum);
+              const textColor = getPlateTextColor(unitUpper, plateNum);
+
+              return (
+                <View key={plate.id} style={[styles.plateCard, { backgroundColor: colors.plateCard }]}>
+                  <View style={[styles.plateCircle, { backgroundColor: plateColor, borderColor: colors.border }]}>
+                    <Text style={[styles.plateValue, { color: textColor }]}>{plate.label}</Text>
+                    <Text style={[styles.plateUnit, { color: textColor, opacity: 0.8 }]}>{unit.toUpperCase()}</Text>
+                  </View>
+                  <View style={styles.plateControls}>
+                    <Pressable
+                      style={[styles.controlButton, { backgroundColor: colors.controlButton }]}
+                      onPress={() => updatePlate(plate.id, -1)}
+                    >
+                      <SymbolView name="minus" size={14} tintColor={colors.textSecondary} />
+                    </Pressable>
+                    <Text style={[styles.controlValue, { color: colors.text }]}>
+                      {plateCounts[unit][plate.id] ?? 0}
+                    </Text>
+                    <Pressable
+                      style={[styles.controlButton, { backgroundColor: colors.accent }]}
+                      onPress={() => updatePlate(plate.id, 1)}
+                    >
+                      <SymbolView name="plus" size={14} tintColor={colors.primaryText} />
+                    </Pressable>
+                  </View>
                 </View>
-                <View style={styles.plateControls}>
-                  <Pressable
-                    style={[styles.controlButton, { backgroundColor: colors.controlButton }]}
-                    onPress={() => updatePlate(plate.id, -1)}
-                  >
-                    <SymbolView name="minus" size={14} tintColor={colors.textSecondary} />
-                  </Pressable>
-                  <Text style={[styles.controlValue, { color: colors.text }]}>
-                    {plateCounts[unit][plate.id] ?? 0}
-                  </Text>
-                  <Pressable
-                    style={[styles.controlButton, { backgroundColor: colors.accent }]}
-                    onPress={() => updatePlate(plate.id, 1)}
-                  >
-                    <SymbolView name="plus" size={14} tintColor={colors.primaryText} />
-                  </Pressable>
-                </View>
-              </View>
-            ))}
+              );
+            })}
           </View>
         </ScrollView>
 

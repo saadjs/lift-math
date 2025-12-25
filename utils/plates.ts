@@ -44,3 +44,36 @@ export const getPlateLabelSize = (unit: PlateUnitUpper, plate: number) => {
   const size = table[plate as keyof typeof table] ?? 12;
   return { fontSize: size };
 };
+
+export const getPlateColor = (unit: PlateUnitUpper, plate: number) => {
+  const colors = {
+    LBS: {
+      45: "#0047AB", // Cobalt Blue
+      35: "#F9A602", // Gold/Yellow
+      25: "#008000", // Green
+      10: "#696969", // Dim Gray
+      5: "#800000", // Maroon
+      2.5: "#000000", // Black
+    },
+    KG: {
+      25: "#C8102E", // Red
+      20: "#0047AB", // Blue
+      15: "#F9A602", // Yellow
+      10: "#008000", // Green
+      5: "#F0F0F0", // White
+      2.5: "#000000", // Black
+      1.25: "#C0C0C0", // Silver
+    },
+  };
+  const table = unit === "LBS" ? colors.LBS : colors.KG;
+  return table[plate as keyof typeof table] ?? "#566374";
+};
+
+export const getPlateTextColor = (unit: PlateUnitUpper, plate: number) => {
+  const isDarkText =
+    unit === "LBS"
+      ? plate === 35
+      : plate === 15 || plate === 5 || plate === 1.25;
+
+  return isDarkText ? "#000000" : "#FFFFFF";
+};

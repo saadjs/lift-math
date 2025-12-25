@@ -12,7 +12,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { formatNumber } from "../utils/format";
-import { getPlateLabelSize, getPlateSize, platesByUnit } from "../utils/plates";
+import { getPlateColor, getPlateLabelSize, getPlateSize, getPlateTextColor, platesByUnit } from "../utils/plates";
 import { useThemeColor } from "../utils/theme";
 
 export default function Calculator() {
@@ -241,7 +241,8 @@ export default function Calculator() {
                 <View style={styles.plateStack}>
                   {visiblePlates.map((plate, index) => {
                     const size = getPlateSize(unit, plate);
-                    const isAccent = index === 0;
+                    const plateColor = getPlateColor(unit, plate);
+                    const textColor = getPlateTextColor(unit, plate);
                     return (
                       <View
                         key={`${plate}-${index}`}
@@ -250,12 +251,8 @@ export default function Calculator() {
                           {
                             width: size.width,
                             height: size.height,
-                            backgroundColor: isAccent
-                              ? colors.accent
-                              : colors.plate,
-                            borderColor: isAccent
-                              ? "#1b4aa5"
-                              : colors.plateBorder,
+                            backgroundColor: plateColor,
+                            borderColor: "rgba(0,0,0,0.1)",
                           },
                         ]}
                       >
@@ -265,9 +262,7 @@ export default function Calculator() {
                               styles.plateLabel,
                               getPlateLabelSize(unit, plate),
                               {
-                                color: isAccent
-                                  ? colors.plateLabelAccent
-                                  : colors.plateLabel,
+                                color: textColor,
                               },
                             ]}
                             numberOfLines={1}
@@ -323,7 +318,8 @@ export default function Calculator() {
                       {visiblePlates.map((plate, index) => {
                         const size = getPlateSize(unit, plate);
                         const scale = 0.85;
-                        const isAccent = index === 0;
+                        const plateColor = getPlateColor(unit, plate);
+                        const textColor = getPlateTextColor(unit, plate);
                         return (
                           <View
                             key={`${plate}-${index}`}
@@ -332,12 +328,8 @@ export default function Calculator() {
                               {
                                 width: size.width * scale,
                                 height: size.height * scale,
-                                backgroundColor: isAccent
-                                  ? colors.accent
-                                  : colors.plate,
-                                borderColor: isAccent
-                                  ? "#1b4aa5"
-                                  : colors.plateBorder,
+                                backgroundColor: plateColor,
+                                borderColor: "rgba(0,0,0,0.1)",
                                 marginRight: 4,
                                 marginBottom: 4,
                                 borderRadius: 2,
@@ -352,9 +344,7 @@ export default function Calculator() {
                                   styles.plateLabel,
                                   { fontSize: 11 },
                                   {
-                                    color: isAccent
-                                      ? colors.plateLabelAccent
-                                      : colors.plateLabel,
+                                    color: textColor,
                                   },
                                 ]}
                                 numberOfLines={1}
