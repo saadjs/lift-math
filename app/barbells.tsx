@@ -49,13 +49,22 @@ export default function Barbells() {
   const [unit, setUnit] = useState<"lbs" | "kgs">(settings.unit);
   const [selectedBar, setSelectedBar] = useState(settings.selectedBarId);
   const [plateCounts, setPlateCounts] = useState(settings.plateCounts);
+  const [hideMissingPlatesMessage, setHideMissingPlatesMessage] = useState(
+    settings.hideMissingPlatesMessage,
+  );
 
   // Sync local state when settings change (e.g. initial load)
   useEffect(() => {
     setUnit(settings.unit);
     setSelectedBar(settings.selectedBarId);
     setPlateCounts(settings.plateCounts);
-  }, [settings.unit, settings.selectedBarId, settings.plateCounts]);
+    setHideMissingPlatesMessage(settings.hideMissingPlatesMessage);
+  }, [
+    settings.unit,
+    settings.selectedBarId,
+    settings.plateCounts,
+    settings.hideMissingPlatesMessage,
+  ]);
 
   const updatePlate = (id: string, delta: number) => {
     setPlateCounts((current) => {
@@ -283,6 +292,83 @@ export default function Barbells() {
               );
             })}
           </View>
+
+          <View style={styles.sectionRow}>
+            <Text style={[styles.sectionTitle, { color: colors.text }]}>
+              Warnings
+            </Text>
+            <View
+              style={[
+                styles.warningIconWrap,
+                {
+                  backgroundColor: hideMissingPlatesMessage
+                    ? "transparent"
+                    : colors.card,
+                },
+              ]}
+              accessible={!hideMissingPlatesMessage}
+              accessibilityLabel={
+                hideMissingPlatesMessage
+                  ? undefined
+                  : "Missing plates warning enabled"
+              }
+              pointerEvents="none"
+            >
+              {!hideMissingPlatesMessage && (
+                <SymbolView
+                  name="exclamationmark.triangle.fill"
+                  size={14}
+                  tintColor={colors.statusWarn}
+                />
+              )}
+            </View>
+          </View>
+          <Text style={[styles.sectionHint, { color: colors.textSecondary }]}>
+            Show a warning when your saved plates cannot match the ideal load.
+          </Text>
+
+          <View style={[styles.modeToggle, { backgroundColor: colors.card }]}>
+            <Pressable
+              style={[
+                styles.modePill,
+                !hideMissingPlatesMessage && { backgroundColor: colors.accent },
+              ]}
+              onPress={() => setHideMissingPlatesMessage(false)}
+            >
+              <Text
+                style={[
+                  styles.modeText,
+                  {
+                    color: !hideMissingPlatesMessage
+                      ? colors.primaryText
+                      : colors.textSecondary,
+                  },
+                ]}
+              >
+                SHOW
+              </Text>
+            </Pressable>
+            <Pressable
+              style={[
+                styles.modePill,
+                hideMissingPlatesMessage && { backgroundColor: colors.accent },
+              ]}
+              onPress={() => setHideMissingPlatesMessage(true)}
+            >
+              <Text
+                style={[
+                  styles.modeText,
+                  {
+                    color: hideMissingPlatesMessage
+                      ? colors.primaryText
+                      : colors.textSecondary,
+                  },
+                ]}
+              >
+                HIDE
+              </Text>
+            </Pressable>
+          </View>
         </ScrollView>
 
         <Pressable
@@ -296,6 +382,7 @@ export default function Barbells() {
               settings.setBarbellWeight(weight),
               settings.setSelectedBarId(selectedBar),
               settings.setPlateCounts(plateCounts),
+              settings.setHideMissingPlatesMessage(hideMissingPlatesMessage),
               settings.setOnboardingComplete(true),
             ]);
 
@@ -315,6 +402,8 @@ export default function Barbells() {
           style={styles.secondaryButton}
           onPress={() => {
             setSelectedBar("standard-45");
+            settings.setHideMissingPlatesMessage(false);
+            setHideMissingPlatesMessage(false);
             setPlateCounts({
               lbs: Object.fromEntries(
                 plateWeights.lbs.map((weight) => [String(weight), 0]),
@@ -326,7 +415,7 @@ export default function Barbells() {
           }}
         >
           <Text style={[styles.secondaryText, { color: colors.textSecondary }]}>
-            Reset selection
+            Reset Plate Selection
           </Text>
         </Pressable>
       </View>
@@ -432,6 +521,13 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
   },
+  warningIconWrap: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   pill: {
     borderRadius: 999,
     paddingVertical: 6,
@@ -447,6 +543,26 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     flexWrap: "wrap",
     gap: 16,
+  },
+  modeToggle: {
+    marginTop: 14,
+    marginBottom: 8,
+    flexDirection: "row",
+    borderRadius: 999,
+    padding: 3,
+    gap: 4,
+  },
+  modePill: {
+    flex: 1,
+    paddingVertical: 10,
+    borderRadius: 999,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  modeText: {
+    fontSize: 11,
+    fontWeight: "800",
+    letterSpacing: 0.6,
   },
   plateCard: {
     width: "47%",

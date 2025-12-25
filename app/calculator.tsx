@@ -1,6 +1,8 @@
+import { useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { useMemo, useState } from "react";
 import {
+  Alert,
   Keyboard,
   Pressable,
   ScrollView,
@@ -25,6 +27,7 @@ import { useThemeColor } from "../utils/theme";
 export default function Calculator() {
   const colors = useThemeColor();
   const settings = useSettings();
+  const router = useRouter();
   const [value, setValue] = useState("");
 
   // Map settings unit (lowercase) to calculator unit (uppercase)
@@ -45,71 +48,102 @@ export default function Calculator() {
     setValue(cleaned);
   };
 
-  const { platesPerSide, remaining, isPerfect } = useMemo(() => {
-    const target = Number.parseFloat(value);
-    const targetValue = Number.isFinite(target) ? target : 0;
-    const barWeight = settings.barbellWeight;
-    const plates = platesByUnit[unit];
-    // Get available counts for the current unit
-    const availableCounts = settings.plateCounts[settings.unit];
+  const { platesPerSide, remaining, isPerfect, inventoryMissingForIdeal } =
+    useMemo(() => {
+      const compute = (opts: {
+        ignoreInventory: boolean;
+      }): {
+        platesPerSide: number[];
+        remaining: number;
+        isPerfect: boolean;
+      } => {
+        const target = Number.parseFloat(value);
+        const targetValue = Number.isFinite(target) ? target : 0;
+        const barWeight = settings.barbellWeight;
+        const plates = platesByUnit[unit];
+        const availableCounts = settings.plateCounts[settings.unit];
 
-    if (targetValue < barWeight) {
-      return {
-        platesPerSide: [] as number[],
-        remaining: targetValue - barWeight,
-        isPerfect: false,
-      };
-    }
+        if (targetValue < barWeight) {
+          return {
+            platesPerSide: [],
+            remaining: targetValue - barWeight,
+            isPerfect: false,
+          };
+        }
 
-    let perSideTarget = (targetValue - barWeight) / 2;
-    let remainingPerSide = perSideTarget;
-    const perSidePlates: number[] = [];
+        let remainingPerSide = (targetValue - barWeight) / 2;
+        const perSidePlates: number[] = [];
+        const currentInventory = { ...availableCounts };
 
-    // Track used plates to respect inventory
-    // We need to clone the counts because we modify them during calculation
-    const currentInventory = { ...availableCounts };
+        plates.forEach((plate) => {
+          const needed = Math.floor(remainingPerSide / plate);
+          if (needed <= 0) return;
 
-    plates.forEach((plate) => {
-      // How many of this plate do we need?
-      const needed = Math.floor(remainingPerSide / plate);
+          const availablePairs = opts.ignoreInventory
+            ? Number.POSITIVE_INFINITY
+            : Math.floor((currentInventory[String(plate)] || 0) / 2);
 
-      if (needed > 0) {
-        // How many do we have? (Divide by 2 because we need pairs)
-        const availablePairs = Math.floor(
-          (currentInventory[String(plate)] || 0) / 2,
-        );
-        const count = Math.min(needed, availablePairs);
+          const count = Math.min(needed, availablePairs);
+          if (count <= 0) return;
 
-        if (count > 0) {
           for (let i = 0; i < count; i += 1) {
             perSidePlates.push(plate);
           }
           remainingPerSide -= plate * count;
-          // Deduct used plates (2 per count)
-          currentInventory[String(plate)] =
-            (currentInventory[String(plate)] || 0) - count * 2;
-        }
-      }
-    });
 
-    const totalPerSide = perSidePlates.reduce((sum, plate) => sum + plate, 0);
-    const totalLoaded = barWeight + totalPerSide * 2;
-    const remainingValue = targetValue - totalLoaded;
-    const remainingRounded =
-      Math.abs(remainingValue) < 0.01 ? 0 : remainingValue;
+          if (!opts.ignoreInventory) {
+            currentInventory[String(plate)] =
+              (currentInventory[String(plate)] || 0) - count * 2;
+          }
+        });
 
-    return {
-      platesPerSide: perSidePlates,
-      remaining: remainingRounded,
-      isPerfect: remainingRounded === 0,
-    };
-  }, [
-    unit,
-    value,
-    settings.barbellWeight,
-    settings.plateCounts,
-    settings.unit,
-  ]);
+        const totalPerSide = perSidePlates.reduce(
+          (sum, plate) => sum + plate,
+          0,
+        );
+        const totalLoaded = barWeight + totalPerSide * 2;
+        const remainingValue = targetValue - totalLoaded;
+        const remainingRounded =
+          Math.abs(remainingValue) < 0.01 ? 0 : remainingValue;
+
+        return {
+          platesPerSide: perSidePlates,
+          remaining: remainingRounded,
+          isPerfect: remainingRounded === 0,
+        };
+      };
+
+      const idealResult = compute({ ignoreInventory: true });
+
+      const availableCounts = settings.plateCounts[settings.unit];
+      const neededPerSide = idealResult.platesPerSide.reduce(
+        (acc, plate) => {
+          const key = String(plate);
+          acc[key] = (acc[key] ?? 0) + 1;
+          return acc;
+        },
+        {} as Record<string, number>,
+      );
+
+      const inventoryMissingForIdeal = Object.entries(neededPerSide).some(
+        ([plate, perSideCount]) => {
+          const neededTotal = perSideCount * 2;
+          const availableTotal = availableCounts[plate] ?? 0;
+          return neededTotal > availableTotal;
+        },
+      );
+
+      return {
+        ...idealResult,
+        inventoryMissingForIdeal,
+      };
+    }, [
+      unit,
+      value,
+      settings.barbellWeight,
+      settings.plateCounts,
+      settings.unit,
+    ]);
 
   const barWeight = settings.barbellWeight;
   const unitLabel = unit.toLowerCase();
@@ -128,6 +162,11 @@ export default function Calculator() {
       : `${remaining > 0 ? "+" : ""}${formatNumber(
           remaining,
         )} ${unitLabel} from target`;
+
+  const showMissingPlatesMessage =
+    !settings.hideMissingPlatesMessage &&
+    platesPerSide.length > 0 &&
+    inventoryMissingForIdeal;
 
   return (
     <SafeAreaView
@@ -152,6 +191,7 @@ export default function Calculator() {
             </Text>
             <Pressable
               style={[styles.iconButton, { backgroundColor: colors.card }]}
+              onPress={() => router.push("/barbells")}
             >
               <SymbolView
                 name="gearshape.fill"
@@ -188,6 +228,28 @@ export default function Calculator() {
               </Text>
             </View>
           </View>
+
+          {showMissingPlatesMessage && (
+            <Pressable
+              style={styles.noticeRow}
+              onPress={() => {
+                Alert.alert(
+                  "Missing plates",
+                  "Your saved plate inventory doesn't have enough plates to match this load.",
+                  [{ text: "OK" }],
+                );
+              }}
+              accessible
+              accessibilityRole="button"
+              accessibilityLabel="Missing plates for this target"
+            >
+              <SymbolView
+                name="exclamationmark.triangle.fill"
+                size={18}
+                tintColor={colors.statusWarn}
+              />
+            </Pressable>
+          )}
 
           <View style={styles.controlsRow}>
             <View
@@ -482,6 +544,12 @@ const styles = StyleSheet.create({
     fontSize: 11,
     letterSpacing: 2,
     fontWeight: "700",
+  },
+  noticeRow: {
+    marginTop: 14,
+    paddingHorizontal: 24,
+    alignItems: "center",
+    justifyContent: "center",
   },
   heroInputRow: {
     flexDirection: "row",
