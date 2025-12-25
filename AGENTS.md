@@ -29,7 +29,13 @@
 - Components: PascalCase for component names; files follow Expo Router conventions (e.g., `index.tsx`, `_layout.tsx`).
 - Place reusable UI in `components/` and keep screens in `app/`.
 - Keep styles co-located with components (inline `style` props or `StyleSheet`).
+- Icons: use SF Symbols for all icons throughout the app.
+  - Example: prefer a shared wrapper like `components/Icon.tsx` that renders SF Symbols via `@expo/vector-icons` (e.g., `MaterialCommunityIcons`-style maps are not allowed).
 - Linting: use `pnpm run lint` before PRs.
+ 
+## Platform Support
+
+- iOS only. Avoid Android/web compatibility logic and platform fallbacks.
 
 ## Testing Guidelines
 
