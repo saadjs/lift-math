@@ -38,6 +38,7 @@ const SettingsContext = createContext<SettingsContextType | undefined>(
 export function SettingsProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
   const [unit, setUnitState] = useState<Unit>("lbs");
+  // Initialize with weight that matches default unit (45 lbs = 20 kgs for standard bar)
   const [barbellWeight, setBarbellWeightState] = useState(45);
   const [selectedBarId, setSelectedBarIdState] = useState("standard-45");
   const [plateCounts, setPlateCountsState] =

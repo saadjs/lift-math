@@ -15,6 +15,7 @@ import StatusIndicator from "../components/calculator/StatusIndicator";
 import TargetInput from "../components/calculator/TargetInput";
 import UnitAndBarControls from "../components/calculator/UnitAndBarControls";
 import { useSettings } from "../context/SettingsContext";
+import { getBarbellWeight } from "../utils/barbells";
 import { platesByUnit } from "../utils/plates";
 import { useThemeColor } from "../utils/theme";
 
@@ -25,8 +26,12 @@ export default function Calculator() {
 
   // Map settings unit (lowercase) to calculator unit (uppercase)
   const unit = settings.unit === "lbs" ? "LBS" : "KG";
-  const setUnit = (newUnit: "LBS" | "KG") => {
-    settings.setUnit(newUnit === "LBS" ? "lbs" : "kgs");
+  const setUnit = async (newUnit: "LBS" | "KG") => {
+    const newUnitLower = newUnit === "LBS" ? "lbs" : "kgs";
+    await settings.setUnit(newUnitLower);
+    // Update barbell weight to match the selected bar in the new unit
+    const newWeight = getBarbellWeight(settings.selectedBarId, newUnitLower);
+    await settings.setBarbellWeight(newWeight);
   };
 
   const handleInput = (text: string) => {
@@ -54,7 +59,9 @@ export default function Calculator() {
         const targetValue = Number.isFinite(target) ? target : 0;
         const barWeight = settings.barbellWeight;
         const plates = platesByUnit[unit];
-        const availableCounts = settings.plateCounts[settings.unit];
+        // Convert uppercase unit to lowercase to match settings.plateCounts keys
+        const plateUnit = unit === "LBS" ? "lbs" : "kgs";
+        const availableCounts = settings.plateCounts[plateUnit];
 
         if (targetValue < barWeight) {
           return {
@@ -108,7 +115,8 @@ export default function Calculator() {
 
       const idealResult = compute({ ignoreInventory: true });
 
-      const availableCounts = settings.plateCounts[settings.unit];
+      const plateUnit = unit === "LBS" ? "lbs" : "kgs";
+      const availableCounts = settings.plateCounts[plateUnit];
       const neededPerSide = idealResult.platesPerSide.reduce(
         (acc, plate) => {
           const key = String(plate);
@@ -130,13 +138,7 @@ export default function Calculator() {
         ...idealResult,
         inventoryMissingForIdeal,
       };
-    }, [
-      unit,
-      value,
-      settings.barbellWeight,
-      settings.plateCounts,
-      settings.unit,
-    ]);
+    }, [unit, value, settings.barbellWeight, settings.plateCounts]);
 
   const barWeight = settings.barbellWeight;
   const unitLabel = unit.toLowerCase();

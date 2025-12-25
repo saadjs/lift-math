@@ -8,26 +8,9 @@ import EquipmentActions from "../components/barbells/EquipmentActions";
 import PlatesGrid from "../components/barbells/PlatesGrid";
 import WarningToggle from "../components/barbells/WarningToggle";
 import { useSettings } from "../context/SettingsContext";
+import { barbells, getBarbellWeight } from "../utils/barbells";
 import { plateWeights } from "../utils/plates";
 import { useThemeColor } from "../utils/theme";
-
-const barbells = [
-  {
-    id: "standard-45",
-    name: "Standard Barbell",
-    weight: { lbs: 45, kgs: 20 },
-  },
-  {
-    id: "35",
-    name: "Standard Bar",
-    weight: { lbs: 35, kgs: 15 },
-  },
-  {
-    id: "training-25",
-    name: "Training Bar",
-    weight: { lbs: 25, kgs: 10 },
-  },
-];
 
 export default function Barbells() {
   const colors = useThemeColor();
@@ -104,8 +87,7 @@ export default function Barbells() {
 
         <EquipmentActions
           onSave={async () => {
-            const bar = barbells.find((b) => b.id === selectedBar);
-            const weight = bar?.weight[unit] ?? 45;
+            const weight = getBarbellWeight(selectedBar, unit);
 
             await Promise.all([
               settings.setUnit(unit),
@@ -124,10 +106,10 @@ export default function Barbells() {
             setHideMissingPlatesMessage(false);
             setPlateCounts({
               lbs: Object.fromEntries(
-                plateWeights.lbs.map((weight) => [String(weight), 0]),
+                plateWeights.lbs.map((weight) => [String(weight), 6]),
               ) as Record<string, number>,
               kgs: Object.fromEntries(
-                plateWeights.kgs.map((weight) => [String(weight), 0]),
+                plateWeights.kgs.map((weight) => [String(weight), 6]),
               ) as Record<string, number>,
             });
           }}
