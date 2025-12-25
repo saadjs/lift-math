@@ -1,3 +1,4 @@
+import { CommonActions, useNavigation } from "@react-navigation/native";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
@@ -15,6 +16,7 @@ import { useThemeColor } from "../utils/theme";
 export default function Barbells() {
   const colors = useThemeColor();
   const router = useRouter();
+  const navigation = useNavigation();
   const settings = useSettings();
 
   // Local state for the form, initialized from settings
@@ -98,7 +100,12 @@ export default function Barbells() {
               settings.setOnboardingComplete(true),
             ]);
 
-            router.push("/calculator");
+            navigation.dispatch(
+              CommonActions.reset({
+                index: 0,
+                routes: [{ name: "calculator" }],
+              }),
+            );
           }}
           onReset={() => {
             setSelectedBar("standard-45");
