@@ -3,6 +3,7 @@ import { SymbolView } from "expo-symbols";
 import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { plateWeights } from "../utils/plates";
 
 const barbells = [
   {
@@ -26,23 +27,14 @@ const barbells = [
 ];
 
 const plateOptions = {
-  lbs: [
-    { id: "45", label: "45" },
-    { id: "35", label: "35" },
-    { id: "25", label: "25" },
-    { id: "10", label: "10" },
-    { id: "5", label: "5" },
-    { id: "2.5", label: "2.5" },
-  ],
-  kgs: [
-    { id: "25", label: "25" },
-    { id: "20", label: "20" },
-    { id: "15", label: "15" },
-    { id: "10", label: "10" },
-    { id: "5", label: "5" },
-    { id: "2.5", label: "2.5" },
-    { id: "1.25", label: "1.25" },
-  ],
+  lbs: plateWeights.lbs.map((weight) => ({
+    id: String(weight),
+    label: String(weight),
+  })),
+  kgs: plateWeights.kgs.map((weight) => ({
+    id: String(weight),
+    label: String(weight),
+  })),
 };
 
 export default function Barbells() {
@@ -52,23 +44,12 @@ export default function Barbells() {
   const [plateCounts, setPlateCounts] = useState<
     Record<"lbs" | "kgs", Record<string, number>>
   >({
-    lbs: {
-      "45": 0,
-      "35": 0,
-      "25": 0,
-      "10": 0,
-      "5": 0,
-      "2.5": 0,
-    },
-    kgs: {
-      "25": 0,
-      "20": 0,
-      "15": 0,
-      "10": 0,
-      "5": 0,
-      "2.5": 0,
-      "1.25": 0,
-    },
+    lbs: Object.fromEntries(
+      plateWeights.lbs.map((weight) => [String(weight), 0]),
+    ) as Record<string, number>,
+    kgs: Object.fromEntries(
+      plateWeights.kgs.map((weight) => [String(weight), 0]),
+    ) as Record<string, number>,
   });
 
   const updatePlate = (id: string, delta: number) => {
@@ -200,7 +181,10 @@ export default function Barbells() {
           </View>
         </ScrollView>
 
-        <Pressable style={styles.primaryButton}>
+        <Pressable
+          style={styles.primaryButton}
+          onPress={() => router.push("/calculator")}
+        >
           <SymbolView
             name="checkmark.circle.fill"
             size={20}
@@ -213,23 +197,12 @@ export default function Barbells() {
           onPress={() => {
             setSelectedBar("standard-45");
             setPlateCounts({
-              lbs: {
-                "45": 0,
-                "35": 0,
-                "25": 0,
-                "10": 0,
-                "5": 0,
-                "2.5": 0,
-              },
-              kgs: {
-                "25": 0,
-                "20": 0,
-                "15": 0,
-                "10": 0,
-                "5": 0,
-                "2.5": 0,
-                "1.25": 0,
-              },
+              lbs: Object.fromEntries(
+                plateWeights.lbs.map((weight) => [String(weight), 0]),
+              ) as Record<string, number>,
+              kgs: Object.fromEntries(
+                plateWeights.kgs.map((weight) => [String(weight), 0]),
+              ) as Record<string, number>,
             });
           }}
         >
