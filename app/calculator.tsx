@@ -25,7 +25,7 @@ import { useThemeColor } from "../utils/theme";
 export default function Calculator() {
   const colors = useThemeColor();
   const settings = useSettings();
-  const [value, setValue] = useState("225");
+  const [value, setValue] = useState("");
 
   // Map settings unit (lowercase) to calculator unit (uppercase)
   const unit = settings.unit === "lbs" ? "LBS" : "KG";
