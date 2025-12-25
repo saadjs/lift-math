@@ -36,6 +36,7 @@
 ## Platform Support
 
 - iOS only. Avoid Android/web compatibility logic and platform fallbacks.
+- Accessibility: always support Dynamic Type (iOS). Use scalable text styles and avoid hard-coded font sizes without accommodating system font scaling.
 
 ## Testing Guidelines
 
