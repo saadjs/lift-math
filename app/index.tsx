@@ -58,7 +58,10 @@ export default function Index() {
           </Text>
         </Animated.View>
         <Animated.View style={{ opacity: ctaOpacity }}>
-          <Pressable style={styles.ctaButton}>
+          <Pressable
+            style={styles.ctaButton}
+            onPress={() => router.push("/onboarding")}
+          >
             <Text style={styles.ctaText}>Get Started</Text>
             <SymbolView name="arrow.right" size={16} tintColor="#f8fbff" />
           </Pressable>
