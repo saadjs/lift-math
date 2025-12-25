@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from "react-native";
-import PlateCard from "./PlateCard";
 import { plateWeights } from "../../utils/plates";
 import { useThemeColor } from "../../utils/theme";
+import PlateCard from "./PlateCard";
 
 interface PlatesGridProps {
   unit: "lbs" | "kgs";

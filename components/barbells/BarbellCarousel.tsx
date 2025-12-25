@@ -1,6 +1,6 @@
 import { ScrollView, StyleSheet, Text, View } from "react-native";
-import BarbellCard from "./BarbellCard";
 import { useThemeColor } from "../../utils/theme";
+import BarbellCard from "./BarbellCard";
 
 interface Barbell {
   id: string;
