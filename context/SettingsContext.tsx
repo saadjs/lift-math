@@ -27,8 +27,8 @@ interface SettingsContextType {
 }
 
 const defaultPlateCounts: Record<Unit, Record<string, number>> = {
-  lbs: Object.fromEntries(plateWeights.lbs.map((w) => [String(w), 6])),
-  kgs: Object.fromEntries(plateWeights.kgs.map((w) => [String(w), 6])),
+  lbs: Object.fromEntries(plateWeights.lbs.map((w) => [String(w), 0])),
+  kgs: Object.fromEntries(plateWeights.kgs.map((w) => [String(w), 0])),
 };
 
 const SettingsContext = createContext<SettingsContextType | undefined>(
