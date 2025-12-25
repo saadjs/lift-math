@@ -1,6 +1,13 @@
 import { useRouter } from "expo-router";
 import { useEffect, useRef } from "react";
-import { Animated, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import {
+  Animated,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useThemeColor } from "../utils/theme";
 
@@ -41,28 +48,58 @@ export default function Cta() {
   }, [fade, rise]);
 
   return (
-    <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
-      <View style={[styles.background, { backgroundColor: colors.background }]} />
-      <ScrollView contentContainerStyle={styles.scrollContainer} showsVerticalScrollIndicator={false}>
+    <SafeAreaView
+      style={[styles.safeArea, { backgroundColor: colors.background }]}
+    >
+      <View
+        style={[styles.background, { backgroundColor: colors.background }]}
+      />
+      <ScrollView
+        contentContainerStyle={styles.scrollContainer}
+        showsVerticalScrollIndicator={false}
+      >
         <Animated.View
           style={[
             styles.container,
             { opacity: fade, transform: [{ translateY: rise }] },
           ]}
         >
-          <Text style={[styles.title, { color: colors.text }]}>Your first workout in minutes</Text>
+          <Text style={[styles.title, { color: colors.text }]}>
+            Your first workout in minutes
+          </Text>
           <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
             Follow three quick steps and we will handle the math.
           </Text>
-          <View style={[styles.card, { backgroundColor: colors.card, shadowColor: colors.background }]}>
+          <View
+            style={[
+              styles.card,
+              { backgroundColor: colors.card, shadowColor: colors.background },
+            ]}
+          >
             {steps.map((step, index) => (
               <View key={step.title} style={styles.stepRow}>
-                <View style={[styles.stepBadge, { backgroundColor: colors.stepBadge }]}>
-                  <Text style={[styles.stepNumber, { color: colors.text }]}>{index + 1}</Text>
+                <View
+                  style={[
+                    styles.stepBadge,
+                    { backgroundColor: colors.stepBadge },
+                  ]}
+                >
+                  <Text style={[styles.stepNumber, { color: colors.text }]}>
+                    {index + 1}
+                  </Text>
                 </View>
                 <View style={styles.stepText}>
-                  <Text style={[styles.stepTitle, { color: colors.text }]}>{step.title}</Text>
-                  <Text style={[styles.stepDescription, { color: colors.textSecondary }]}>{step.description}</Text>
+                  <Text style={[styles.stepTitle, { color: colors.text }]}>
+                    {step.title}
+                  </Text>
+                  <Text
+                    style={[
+                      styles.stepDescription,
+                      { color: colors.textSecondary },
+                    ]}
+                  >
+                    {step.description}
+                  </Text>
                 </View>
               </View>
             ))}
@@ -71,7 +108,9 @@ export default function Cta() {
             style={[styles.primaryButton, { backgroundColor: colors.primary }]}
             onPress={() => router.push("/barbells")}
           >
-            <Text style={[styles.primaryText, { color: colors.primaryText }]}>Continue</Text>
+            <Text style={[styles.primaryText, { color: colors.primaryText }]}>
+              Continue
+            </Text>
           </Pressable>
         </Animated.View>
       </ScrollView>

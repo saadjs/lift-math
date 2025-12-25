@@ -1,9 +1,14 @@
 import { useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { getPlateColor, getPlateTextColor, plateWeights } from "../utils/plates";
+import { useSettings } from "../context/SettingsContext";
+import {
+  getPlateColor,
+  getPlateTextColor,
+  plateWeights,
+} from "../utils/plates";
 import { useThemeColor } from "../utils/theme";
 
 const barbells = [
@@ -38,18 +43,19 @@ const plateOptions = {
 export default function Barbells() {
   const colors = useThemeColor();
   const router = useRouter();
-  const [unit, setUnit] = useState<"lbs" | "kgs">("lbs");
-  const [selectedBar, setSelectedBar] = useState("standard-45");
-  const [plateCounts, setPlateCounts] = useState<
-    Record<"lbs" | "kgs", Record<string, number>>
-  >({
-    lbs: Object.fromEntries(
-      plateWeights.lbs.map((weight) => [String(weight), 0]),
-    ) as Record<string, number>,
-    kgs: Object.fromEntries(
-      plateWeights.kgs.map((weight) => [String(weight), 0]),
-    ) as Record<string, number>,
-  });
+  const settings = useSettings();
+
+  // Local state for the form, initialized from settings
+  const [unit, setUnit] = useState<"lbs" | "kgs">(settings.unit);
+  const [selectedBar, setSelectedBar] = useState(settings.selectedBarId);
+  const [plateCounts, setPlateCounts] = useState(settings.plateCounts);
+
+  // Sync local state when settings change (e.g. initial load)
+  useEffect(() => {
+    setUnit(settings.unit);
+    setSelectedBar(settings.selectedBarId);
+    setPlateCounts(settings.plateCounts);
+  }, [settings.unit, settings.selectedBarId, settings.plateCounts]);
 
   const updatePlate = (id: string, delta: number) => {
     setPlateCounts((current) => {
@@ -65,36 +71,61 @@ export default function Barbells() {
   };
 
   return (
-    <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
-      <View style={[styles.background, { backgroundColor: colors.background }]} />
+    <SafeAreaView
+      style={[styles.safeArea, { backgroundColor: colors.background }]}
+    >
+      <View
+        style={[styles.background, { backgroundColor: colors.background }]}
+      />
       <View style={styles.container}>
         <View style={styles.headerRow}>
-          <Pressable style={[styles.backButton, { backgroundColor: colors.card }]} onPress={() => router.back()}>
+          <Pressable
+            style={[styles.backButton, { backgroundColor: colors.card }]}
+            onPress={() => router.back()}
+          >
             <SymbolView name="chevron.left" size={18} tintColor={colors.text} />
           </Pressable>
-          <Text style={[styles.headerTitle, { color: colors.text }]}>Gym Profile</Text>
+          <Text style={[styles.headerTitle, { color: colors.text }]}>
+            Gym Profile
+          </Text>
           <View style={[styles.unitToggle, { backgroundColor: colors.card }]}>
             <Pressable
-              style={[styles.unitPill, unit === "lbs" && { backgroundColor: colors.accent }]}
+              style={[
+                styles.unitPill,
+                unit === "lbs" && { backgroundColor: colors.accent },
+              ]}
               onPress={() => setUnit("lbs")}
             >
               <Text
                 style={[
                   styles.unitText,
-                  { color: unit === "lbs" ? colors.primaryText : colors.textSecondary },
+                  {
+                    color:
+                      unit === "lbs"
+                        ? colors.primaryText
+                        : colors.textSecondary,
+                  },
                 ]}
               >
                 LBS
               </Text>
             </Pressable>
             <Pressable
-              style={[styles.unitPill, unit === "kgs" && { backgroundColor: colors.accent }]}
+              style={[
+                styles.unitPill,
+                unit === "kgs" && { backgroundColor: colors.accent },
+              ]}
               onPress={() => setUnit("kgs")}
             >
               <Text
                 style={[
                   styles.unitText,
-                  { color: unit === "kgs" ? colors.primaryText : colors.textSecondary },
+                  {
+                    color:
+                      unit === "kgs"
+                        ? colors.primaryText
+                        : colors.textSecondary,
+                  },
                 ]}
               >
                 KGS
@@ -104,8 +135,12 @@ export default function Barbells() {
         </View>
 
         <ScrollView showsVerticalScrollIndicator={false}>
-          <Text style={[styles.sectionTitle, { color: colors.text }]}>Select Barbell</Text>
-          <Text style={[styles.sectionHint, { color: colors.textSecondary }]}>Tap a bar to switch anytime.</Text>
+          <Text style={[styles.sectionTitle, { color: colors.text }]}>
+            Select Barbell
+          </Text>
+          <Text style={[styles.sectionHint, { color: colors.textSecondary }]}>
+            Tap a bar to switch anytime.
+          </Text>
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
@@ -121,7 +156,11 @@ export default function Barbells() {
                   style={[
                     styles.barbellCard,
                     { backgroundColor: colors.barbellCard },
-                    isSelected && { borderColor: colors.accent, borderWidth: 1, backgroundColor: colors.barbellCardSelected },
+                    isSelected && {
+                      borderColor: colors.accent,
+                      borderWidth: 1,
+                      backgroundColor: colors.barbellCardSelected,
+                    },
                   ]}
                 >
                   <View
@@ -130,10 +169,27 @@ export default function Barbells() {
                       { backgroundColor: colors.barbellImage },
                     ]}
                   >
-                    <View style={[styles.barbellImageInner, { backgroundColor: colors.imageInner }]} />
+                    <View
+                      style={[
+                        styles.barbellImageInner,
+                        { backgroundColor: colors.imageInner },
+                      ]}
+                    />
                     {isSelected && (
-                      <View style={[styles.selectedTag, { backgroundColor: colors.accent }]}>
-                        <Text style={[styles.selectedTagText, { color: colors.primaryText }]}>SELECTED</Text>
+                      <View
+                        style={[
+                          styles.selectedTag,
+                          { backgroundColor: colors.accent },
+                        ]}
+                      >
+                        <Text
+                          style={[
+                            styles.selectedTagText,
+                            { color: colors.primaryText },
+                          ]}
+                        >
+                          SELECTED
+                        </Text>
                       </View>
                     )}
                   </View>
@@ -146,9 +202,13 @@ export default function Barbells() {
           </ScrollView>
 
           <View style={styles.sectionRow}>
-            <Text style={[styles.sectionTitle, { color: colors.text }]}>Available Plates</Text>
+            <Text style={[styles.sectionTitle, { color: colors.text }]}>
+              Available Plates
+            </Text>
             <View style={[styles.pill, { backgroundColor: colors.card }]}>
-              <Text style={[styles.pillText, { color: colors.textSecondary }]}>Pairs owned</Text>
+              <Text style={[styles.pillText, { color: colors.textSecondary }]}>
+                Pairs owned
+              </Text>
             </View>
           </View>
 
@@ -160,26 +220,63 @@ export default function Barbells() {
               const textColor = getPlateTextColor(unitUpper, plateNum);
 
               return (
-                <View key={plate.id} style={[styles.plateCard, { backgroundColor: colors.plateCard }]}>
-                  <View style={[styles.plateCircle, { backgroundColor: plateColor, borderColor: colors.border }]}>
-                    <Text style={[styles.plateValue, { color: textColor }]}>{plate.label}</Text>
-                    <Text style={[styles.plateUnit, { color: textColor, opacity: 0.8 }]}>{unit.toUpperCase()}</Text>
+                <View
+                  key={plate.id}
+                  style={[
+                    styles.plateCard,
+                    { backgroundColor: colors.plateCard },
+                  ]}
+                >
+                  <View
+                    style={[
+                      styles.plateCircle,
+                      {
+                        backgroundColor: plateColor,
+                        borderColor: colors.border,
+                      },
+                    ]}
+                  >
+                    <Text style={[styles.plateValue, { color: textColor }]}>
+                      {plate.label}
+                    </Text>
+                    <Text
+                      style={[
+                        styles.plateUnit,
+                        { color: textColor, opacity: 0.8 },
+                      ]}
+                    >
+                      {unit.toUpperCase()}
+                    </Text>
                   </View>
                   <View style={styles.plateControls}>
                     <Pressable
-                      style={[styles.controlButton, { backgroundColor: colors.controlButton }]}
+                      style={[
+                        styles.controlButton,
+                        { backgroundColor: colors.controlButton },
+                      ]}
                       onPress={() => updatePlate(plate.id, -1)}
                     >
-                      <SymbolView name="minus" size={14} tintColor={colors.textSecondary} />
+                      <SymbolView
+                        name="minus"
+                        size={14}
+                        tintColor={colors.textSecondary}
+                      />
                     </Pressable>
                     <Text style={[styles.controlValue, { color: colors.text }]}>
                       {plateCounts[unit][plate.id] ?? 0}
                     </Text>
                     <Pressable
-                      style={[styles.controlButton, { backgroundColor: colors.accent }]}
+                      style={[
+                        styles.controlButton,
+                        { backgroundColor: colors.accent },
+                      ]}
                       onPress={() => updatePlate(plate.id, 1)}
                     >
-                      <SymbolView name="plus" size={14} tintColor={colors.primaryText} />
+                      <SymbolView
+                        name="plus"
+                        size={14}
+                        tintColor={colors.primaryText}
+                      />
                     </Pressable>
                   </View>
                 </View>
@@ -190,14 +287,29 @@ export default function Barbells() {
 
         <Pressable
           style={[styles.primaryButton, { backgroundColor: colors.primary }]}
-          onPress={() => router.push("/calculator")}
+          onPress={async () => {
+            const bar = barbells.find((b) => b.id === selectedBar);
+            const weight = bar?.weight[unit] ?? 45;
+
+            await Promise.all([
+              settings.setUnit(unit),
+              settings.setBarbellWeight(weight),
+              settings.setSelectedBarId(selectedBar),
+              settings.setPlateCounts(plateCounts),
+              settings.setOnboardingComplete(true),
+            ]);
+
+            router.push("/calculator");
+          }}
         >
           <SymbolView
             name="checkmark.circle.fill"
             size={20}
             tintColor={colors.primaryText}
           />
-          <Text style={[styles.primaryText, { color: colors.primaryText }]}>Save Equipment</Text>
+          <Text style={[styles.primaryText, { color: colors.primaryText }]}>
+            Save Equipment
+          </Text>
         </Pressable>
         <Pressable
           style={styles.secondaryButton}
@@ -213,7 +325,9 @@ export default function Barbells() {
             });
           }}
         >
-          <Text style={[styles.secondaryText, { color: colors.textSecondary }]}>Reset selection</Text>
+          <Text style={[styles.secondaryText, { color: colors.textSecondary }]}>
+            Reset selection
+          </Text>
         </Pressable>
       </View>
     </SafeAreaView>

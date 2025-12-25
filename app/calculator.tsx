@@ -11,14 +11,27 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useSettings } from "../context/SettingsContext";
 import { formatNumber } from "../utils/format";
-import { getPlateColor, getPlateLabelSize, getPlateSize, getPlateTextColor, platesByUnit } from "../utils/plates";
+import {
+  getPlateColor,
+  getPlateLabelSize,
+  getPlateSize,
+  getPlateTextColor,
+  platesByUnit,
+} from "../utils/plates";
 import { useThemeColor } from "../utils/theme";
 
 export default function Calculator() {
   const colors = useThemeColor();
-  const [unit, setUnit] = useState<"LBS" | "KG">("LBS");
+  const settings = useSettings();
   const [value, setValue] = useState("225");
+
+  // Map settings unit (lowercase) to calculator unit (uppercase)
+  const unit = settings.unit === "lbs" ? "LBS" : "KG";
+  const setUnit = (newUnit: "LBS" | "KG") => {
+    settings.setUnit(newUnit === "LBS" ? "lbs" : "kgs");
+  };
 
   const handleInput = (text: string) => {
     let cleaned = text.replace(/[^0-9.]/g, "");
@@ -35,8 +48,10 @@ export default function Calculator() {
   const { platesPerSide, remaining, isPerfect } = useMemo(() => {
     const target = Number.parseFloat(value);
     const targetValue = Number.isFinite(target) ? target : 0;
-    const barWeight = unit === "LBS" ? 45 : 20;
+    const barWeight = settings.barbellWeight;
     const plates = platesByUnit[unit];
+    // Get available counts for the current unit
+    const availableCounts = settings.plateCounts[settings.unit];
 
     if (targetValue < barWeight) {
       return {
@@ -50,13 +65,30 @@ export default function Calculator() {
     let remainingPerSide = perSideTarget;
     const perSidePlates: number[] = [];
 
+    // Track used plates to respect inventory
+    // We need to clone the counts because we modify them during calculation
+    const currentInventory = { ...availableCounts };
+
     plates.forEach((plate) => {
-      const count = Math.floor(remainingPerSide / plate);
-      if (count > 0) {
-        for (let i = 0; i < count; i += 1) {
-          perSidePlates.push(plate);
+      // How many of this plate do we need?
+      const needed = Math.floor(remainingPerSide / plate);
+
+      if (needed > 0) {
+        // How many do we have? (Divide by 2 because we need pairs)
+        const availablePairs = Math.floor(
+          (currentInventory[String(plate)] || 0) / 2,
+        );
+        const count = Math.min(needed, availablePairs);
+
+        if (count > 0) {
+          for (let i = 0; i < count; i += 1) {
+            perSidePlates.push(plate);
+          }
+          remainingPerSide -= plate * count;
+          // Deduct used plates (2 per count)
+          currentInventory[String(plate)] =
+            (currentInventory[String(plate)] || 0) - count * 2;
         }
-        remainingPerSide -= plate * count;
       }
     });
 
@@ -71,9 +103,15 @@ export default function Calculator() {
       remaining: remainingRounded,
       isPerfect: remainingRounded === 0,
     };
-  }, [unit, value]);
+  }, [
+    unit,
+    value,
+    settings.barbellWeight,
+    settings.plateCounts,
+    settings.unit,
+  ]);
 
-  const barWeight = unit === "LBS" ? 45 : 20;
+  const barWeight = settings.barbellWeight;
   const unitLabel = unit.toLowerCase();
   const visiblePlates = platesPerSide;
 

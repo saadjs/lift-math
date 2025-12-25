@@ -1,18 +1,34 @@
 import { useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { useEffect, useRef } from "react";
-import { Animated, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import {
+  Animated,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useSettings } from "../context/SettingsContext";
 import { useThemeColor } from "../utils/theme";
 
 export default function Index() {
   const colors = useThemeColor();
+  const { onboardingComplete, isLoading } = useSettings();
   const heroOpacity = useRef(new Animated.Value(0)).current;
   const heroTranslate = useRef(new Animated.Value(18)).current;
   const ctaOpacity = useRef(new Animated.Value(0)).current;
   const router = useRouter();
 
   useEffect(() => {
+    if (isLoading) return;
+
+    if (onboardingComplete) {
+      router.replace("/calculator");
+      return;
+    }
+
     Animated.sequence([
       Animated.parallel([
         Animated.timing(heroOpacity, {
@@ -32,15 +48,33 @@ export default function Index() {
         useNativeDriver: true,
       }),
     ]).start();
-  }, [ctaOpacity, heroOpacity, heroTranslate]);
+  }, [
+    isLoading,
+    onboardingComplete,
+    ctaOpacity,
+    heroOpacity,
+    heroTranslate,
+    router,
+  ]);
+
+  if (isLoading) {
+    return null; // Or a splash screen
+  }
 
   return (
-    <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
+    <SafeAreaView
+      style={[styles.safeArea, { backgroundColor: colors.background }]}
+    >
       <View style={styles.background}>
         <View style={[styles.haloTop, { backgroundColor: colors.haloTop }]} />
-        <View style={[styles.haloBottom, { backgroundColor: colors.haloBottom }]} />
+        <View
+          style={[styles.haloBottom, { backgroundColor: colors.haloBottom }]}
+        />
       </View>
-      <ScrollView contentContainerStyle={styles.scrollContainer} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        contentContainerStyle={styles.scrollContainer}
+        showsVerticalScrollIndicator={false}
+      >
         <Animated.View
           style={[
             styles.hero,
@@ -50,12 +84,21 @@ export default function Index() {
             },
           ]}
         >
-          <View style={[styles.imageFrame, { backgroundColor: colors.imageFrame }]}>
-            <View style={[styles.imageInner, { backgroundColor: colors.imageInner }]} />
+          <View
+            style={[styles.imageFrame, { backgroundColor: colors.imageFrame }]}
+          >
+            <View
+              style={[
+                styles.imageInner,
+                { backgroundColor: colors.imageInner },
+              ]}
+            />
           </View>
           <Text style={[styles.title, { color: colors.text }]}>
             Welcome to{" "}
-            <Text style={[styles.titleAccent, { color: colors.accent }]}>Barbell{"\n"}Loader</Text>
+            <Text style={[styles.titleAccent, { color: colors.accent }]}>
+              Barbell{"\n"}Loader
+            </Text>
           </Text>
           <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
             Load the bar perfectly.{"\n"}Every time.
@@ -66,14 +109,22 @@ export default function Index() {
             style={[styles.ctaButton, { backgroundColor: colors.primary }]}
             onPress={() => router.push("/onboarding")}
           >
-            <Text style={[styles.ctaText, { color: colors.primaryText }]}>Get Started</Text>
-            <SymbolView name="arrow.right" size={16} tintColor={colors.primaryText} />
+            <Text style={[styles.ctaText, { color: colors.primaryText }]}>
+              Get Started
+            </Text>
+            <SymbolView
+              name="arrow.right"
+              size={16}
+              tintColor={colors.primaryText}
+            />
           </Pressable>
           <Pressable
             style={styles.skipButton}
             onPress={() => router.push("/barbells")}
           >
-            <Text style={[styles.skipText, { color: colors.textSecondary }]}>Skip intro</Text>
+            <Text style={[styles.skipText, { color: colors.textSecondary }]}>
+              Skip intro
+            </Text>
           </Pressable>
         </Animated.View>
       </ScrollView>
