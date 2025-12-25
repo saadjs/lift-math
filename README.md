@@ -1,50 +1,75 @@
-# Welcome to your Expo app 👋
+# Lift Math
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Barbell loading calculator for iOS. Pick barbell and available plates, then instantly see how to load the bar for any target weight.
 
-## Get started
+## What It Does
 
-1. Install dependencies
+1. **Set Your Defaults**: Choose barbell weight and available plates, and save them to profile.
+2. **Calculate Instantly**: Input a target weight to see the recommended bar + plates per side (e.g., 135 lbs = 45 lb bar + 2×45 lb per side).
+3. **Clear Visual Display**: See the breakdown at a glance with a visual barbell representation.
 
-   ```bash
-   npm install
-   ```
+## Project Structure
 
-2. Start the app
+```
+app/                 # Expo Router screens
+  _layout.tsx        # Navigation layout
+  index.tsx          # Entry screen
+  barbells.tsx       # Barbell selection screen
+  calculator.tsx     # Calculation screen
+  onboarding.tsx     # Onboarding screen
 
-   ```bash
-   npx expo start
-   ```
+components/          # Reusable UI components
+  barbells/          # Barbell-related components
+  calculator/        # Calculator-related components
 
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+context/             # React Context (settings)
+utils/               # Utilities (calculations, formatting, themes)
+assets/              # Images and icons
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+## Getting Started
 
-## Learn more
+### Prerequisites
 
-To learn more about developing your project with Expo, look at the following resources:
+- Node.js (v18+)
+- pnpm (recommended) or npm
+- Xcode (for iOS development)
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+### Installation
 
-## Join the community
+1. Install dependencies:
 
-Join our community of developers creating universal apps.
+   ```bash
+   pnpm install
+   ```
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+2. Start the Expo dev server:
+
+   ```bash
+   pnpm run start
+   ```
+
+### Running Locally
+
+- **iOS Simulator**:
+
+  ```bash
+  pnpm run ios
+  ```
+
+## Development
+
+### Coding Style
+
+- **Language**: TypeScript + React Native (Expo)
+- **Indentation**: 2 spaces
+- **Components**: PascalCase component names; follow Expo Router conventions
+- **Icons**: SF Symbols via `@expo/vector-icons`
+- **Styles**: Co-located with components (inline `style` props or `StyleSheet`)
+- **Accessibility**: Always support Dynamic Type (iOS); use scalable text styles
+
+### Project Configuration
+
+- Expo config: `app.json`
+- TypeScript: `tsconfig.json`
+- ESLint: `eslint.config.js`
