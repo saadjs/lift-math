@@ -1,7 +1,7 @@
 import { useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { useThemeColor } from "../utils/theme";
+import { useThemeColor } from "../../utils/theme";
 
 export default function CalculatorHeader() {
   const colors = useThemeColor();

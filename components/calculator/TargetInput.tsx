@@ -1,5 +1,5 @@
 import { StyleSheet, Text, TextInput, View } from "react-native";
-import { useThemeColor } from "../utils/theme";
+import { useThemeColor } from "../../utils/theme";
 
 interface TargetInputProps {
   value: string;

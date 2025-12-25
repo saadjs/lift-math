@@ -4,7 +4,7 @@ import {
   getPlateLabelSize,
   getPlateSize,
   getPlateTextColor,
-} from "../utils/plates";
+} from "../../utils/plates";
 
 interface BarbellVisualizationProps {
   unit: "LBS" | "KG";

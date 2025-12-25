@@ -1,11 +1,11 @@
 import { StyleSheet, Text, View } from "react-native";
-import { formatNumber } from "../utils/format";
+import { formatNumber } from "../../utils/format";
 import {
   getPlateColor,
   getPlateSize,
   getPlateTextColor,
-} from "../utils/plates";
-import { useThemeColor } from "../utils/theme";
+} from "../../utils/plates";
+import { useThemeColor } from "../../utils/theme";
 
 interface LoadSummarySheetProps {
   unit: "LBS" | "KG";

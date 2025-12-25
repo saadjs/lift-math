@@ -7,13 +7,13 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import BarbellVisualization from "../components/BarbellVisualization";
-import CalculatorHeader from "../components/CalculatorHeader";
-import LoadSummarySheet from "../components/LoadSummarySheet";
-import MissingPlatesNotice from "../components/MissingPlatesNotice";
-import StatusIndicator from "../components/StatusIndicator";
-import TargetInput from "../components/TargetInput";
-import UnitAndBarControls from "../components/UnitAndBarControls";
+import BarbellVisualization from "../components/calculator/BarbellVisualization";
+import CalculatorHeader from "../components/calculator/CalculatorHeader";
+import LoadSummarySheet from "../components/calculator/LoadSummarySheet";
+import MissingPlatesNotice from "../components/calculator/MissingPlatesNotice";
+import StatusIndicator from "../components/calculator/StatusIndicator";
+import TargetInput from "../components/calculator/TargetInput";
+import UnitAndBarControls from "../components/calculator/UnitAndBarControls";
 import { useSettings } from "../context/SettingsContext";
 import { platesByUnit } from "../utils/plates";
 import { useThemeColor } from "../utils/theme";

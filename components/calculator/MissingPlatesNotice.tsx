@@ -1,6 +1,6 @@
 import { SymbolView } from "expo-symbols";
 import { Alert, Pressable, StyleSheet } from "react-native";
-import { useThemeColor } from "../utils/theme";
+import { useThemeColor } from "../../utils/theme";
 
 interface MissingPlatesNoticeProps {
   visible: boolean;

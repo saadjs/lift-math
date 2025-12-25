@@ -1,7 +1,7 @@
 import { SymbolView } from "expo-symbols";
 import { StyleSheet, Text, View } from "react-native";
-import { formatNumber } from "../utils/format";
-import { useThemeColor } from "../utils/theme";
+import { formatNumber } from "../../utils/format";
+import { useThemeColor } from "../../utils/theme";
 
 interface StatusIndicatorProps {
   isPerfect: boolean;
