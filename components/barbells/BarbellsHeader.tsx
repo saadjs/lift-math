@@ -23,7 +23,10 @@ export default function BarbellsHeader({
       >
         <SymbolView name="chevron.left" size={18} tintColor={colors.text} />
       </Pressable>
-      <Text style={[styles.headerTitle, { color: colors.text }]}>
+      <Text
+        style={[styles.headerTitle, { color: colors.text }]}
+        pointerEvents="none"
+      >
         Gym Profile
       </Text>
       <View style={[styles.unitToggle, { backgroundColor: colors.card }]}>
