@@ -113,10 +113,10 @@ export default function Barbells() {
             setHideMissingPlatesMessage(false);
             setPlateCounts({
               lbs: Object.fromEntries(
-                plateWeights.lbs.map((weight) => [String(weight), 6]),
+                plateWeights.lbs.map((weight) => [String(weight), 0]),
               ) as Record<string, number>,
               kgs: Object.fromEntries(
-                plateWeights.kgs.map((weight) => [String(weight), 6]),
+                plateWeights.kgs.map((weight) => [String(weight), 0]),
               ) as Record<string, number>,
             });
           }}
