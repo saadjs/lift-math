@@ -19,6 +19,8 @@ interface SettingsContextType {
   setSelectedBarId: (id: string) => void;
   plateCounts: Record<Unit, Record<string, number>>;
   setPlateCounts: (counts: Record<Unit, Record<string, number>>) => void;
+  hideMissingPlatesMessage: boolean;
+  setHideMissingPlatesMessage: (hide: boolean) => void;
   onboardingComplete: boolean;
   setOnboardingComplete: (complete: boolean) => void;
   isLoading: boolean;
@@ -40,6 +42,8 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   const [selectedBarId, setSelectedBarIdState] = useState("standard-45");
   const [plateCounts, setPlateCountsState] =
     useState<Record<Unit, Record<string, number>>>(defaultPlateCounts);
+  const [hideMissingPlatesMessage, setHideMissingPlatesMessageState] =
+    useState(false);
   const [onboardingComplete, setOnboardingCompleteState] = useState(false);
 
   useEffect(() => {
@@ -53,12 +57,14 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
         storedBarbell,
         storedBarId,
         storedPlates,
+        storedHideMissingPlatesMessage,
         storedOnboarding,
       ] = await Promise.all([
         AsyncStorage.getItem("settings_unit"),
         AsyncStorage.getItem("settings_barbell"),
         AsyncStorage.getItem("settings_bar_id"),
         AsyncStorage.getItem("settings_plates"),
+        AsyncStorage.getItem("settings_hide_missing_plates_message"),
         AsyncStorage.getItem("onboarding_complete"),
       ]);
 
@@ -66,6 +72,10 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
       if (storedBarbell) setBarbellWeightState(Number(storedBarbell));
       if (storedBarId) setSelectedBarIdState(storedBarId);
       if (storedPlates) setPlateCountsState(JSON.parse(storedPlates));
+      if (storedHideMissingPlatesMessage)
+        setHideMissingPlatesMessageState(
+          storedHideMissingPlatesMessage === "true",
+        );
       if (storedOnboarding === "true") setOnboardingCompleteState(true);
     } catch (e) {
       console.error("Failed to load settings", e);
@@ -96,6 +106,14 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     await AsyncStorage.setItem("settings_plates", JSON.stringify(counts));
   };
 
+  const setHideMissingPlatesMessage = async (hide: boolean) => {
+    setHideMissingPlatesMessageState(hide);
+    await AsyncStorage.setItem(
+      "settings_hide_missing_plates_message",
+      String(hide),
+    );
+  };
+
   const setOnboardingComplete = async (complete: boolean) => {
     setOnboardingCompleteState(complete);
     await AsyncStorage.setItem("onboarding_complete", String(complete));
@@ -112,6 +130,8 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
         setSelectedBarId,
         plateCounts,
         setPlateCounts,
+        hideMissingPlatesMessage,
+        setHideMissingPlatesMessage,
         onboardingComplete,
         setOnboardingComplete,
         isLoading,
