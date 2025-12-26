@@ -152,12 +152,9 @@ export default function Calculator() {
     <SafeAreaView
       style={[styles.safeArea, { backgroundColor: colors.background }]}
     >
-      <View style={[styles.background, { backgroundColor: colors.background }]}>
-        <View style={[styles.haloTop, { backgroundColor: colors.haloTop }]} />
-        <View
-          style={[styles.haloBottom, { backgroundColor: colors.haloBottom }]}
-        />
-      </View>
+      <View
+        style={[styles.background, { backgroundColor: colors.background }]}
+      />
 
       <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
         <ScrollView
@@ -202,24 +199,6 @@ const styles = StyleSheet.create({
   },
   background: {
     ...StyleSheet.absoluteFillObject,
-  },
-  haloTop: {
-    position: "absolute",
-    top: -120,
-    left: -80,
-    width: 220,
-    height: 220,
-    borderRadius: 110,
-    opacity: 0.5,
-  },
-  haloBottom: {
-    position: "absolute",
-    bottom: -160,
-    right: -100,
-    width: 280,
-    height: 280,
-    borderRadius: 140,
-    opacity: 0.65,
   },
   scrollContainer: {
     flexGrow: 1,

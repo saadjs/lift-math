@@ -66,12 +66,7 @@ export default function Index() {
     <SafeAreaView
       style={[styles.safeArea, { backgroundColor: colors.background }]}
     >
-      <View style={styles.background}>
-        <View style={[styles.haloTop, { backgroundColor: colors.haloTop }]} />
-        <View
-          style={[styles.haloBottom, { backgroundColor: colors.haloBottom }]}
-        />
-      </View>
+      <View style={styles.background} />
       <ScrollView
         contentContainerStyle={styles.scrollContainer}
         showsVerticalScrollIndicator={false}
@@ -141,24 +136,6 @@ const styles = StyleSheet.create({
   },
   background: {
     ...StyleSheet.absoluteFillObject,
-  },
-  haloTop: {
-    position: "absolute",
-    top: -120,
-    left: -80,
-    width: 240,
-    height: 240,
-    borderRadius: 120,
-    opacity: 0.5,
-  },
-  haloBottom: {
-    position: "absolute",
-    bottom: -140,
-    right: -90,
-    width: 280,
-    height: 280,
-    borderRadius: 140,
-    opacity: 0.65,
   },
   scrollContainer: {
     flexGrow: 1,
