@@ -10,6 +10,7 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import LandingIllustration from "../components/illustrations/LandingIllustration";
 import { useSettings } from "../context/SettingsContext";
 import { useThemeColor } from "../utils/theme";
 
@@ -92,12 +93,14 @@ export default function Index() {
                 styles.imageInner,
                 { backgroundColor: colors.imageInner },
               ]}
-            />
+            >
+              <LandingIllustration />
+            </View>
           </View>
           <Text style={[styles.title, { color: colors.text }]}>
             Welcome to{" "}
             <Text style={[styles.titleAccent, { color: colors.accent }]}>
-              Barbell{"\n"}Loader
+              LiftMath
             </Text>
           </Text>
           <Text style={[styles.subtitle, { color: colors.textSecondary }]}>

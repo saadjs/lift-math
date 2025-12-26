@@ -10,7 +10,7 @@ export default function CalculatorHeader() {
   return (
     <View style={styles.header}>
       <Text style={[styles.headerTitle, { color: colors.textSecondary }]}>
-        BARBELL CALCULATOR
+        LIFTMATH CALCULATOR
       </Text>
       <Pressable
         style={[styles.iconButton, { backgroundColor: colors.card }]}

@@ -65,10 +65,10 @@ export default function Cta() {
           ]}
         >
           <Text style={[styles.title, { color: colors.text }]}>
-            Your first workout in minutes
+            LiftMath setup in minutes
           </Text>
           <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
-            Follow three quick steps and we will handle the math.
+            Follow three quick steps and LiftMath handles the math.
           </Text>
           <View
             style={[

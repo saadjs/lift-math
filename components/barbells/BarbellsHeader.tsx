@@ -27,7 +27,7 @@ export default function BarbellsHeader({
         style={[styles.headerTitle, { color: colors.text }]}
         pointerEvents="none"
       >
-        Gym Profile
+        LiftMath Profile
       </Text>
       <View style={[styles.unitToggle, { backgroundColor: colors.card }]}>
         <Pressable
