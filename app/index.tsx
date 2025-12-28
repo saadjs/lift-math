@@ -58,6 +58,10 @@ export default function Index() {
     router,
   ]);
 
+  const handleSkip = () => {
+    router.replace("/(tabs)/settings");
+  };
+
   if (isLoading) {
     return null; // Or a splash screen
   }
@@ -105,7 +109,7 @@ export default function Index() {
         <Animated.View style={{ opacity: ctaOpacity }}>
           <Pressable
             style={[styles.ctaButton, { backgroundColor: colors.primary }]}
-            onPress={() => router.push("/onboarding")}
+            onPress={() => router.replace("/onboarding")}
           >
             <Text style={[styles.ctaText, { color: colors.primaryText }]}>
               Get Started
@@ -116,10 +120,7 @@ export default function Index() {
               tintColor={colors.primaryText}
             />
           </Pressable>
-          <Pressable
-            style={styles.skipButton}
-            onPress={() => router.push("/settings")}
-          >
+          <Pressable style={styles.skipButton} onPress={handleSkip}>
             <Text style={[styles.skipText, { color: colors.textSecondary }]}>
               Skip intro
             </Text>
