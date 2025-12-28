@@ -9,20 +9,21 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useSettings } from "../context/SettingsContext";
 import { useThemeColor } from "../utils/theme";
 
 const steps = [
   {
-    title: "Select your barbell",
-    description: "Choose the bar you lift with most often.",
+    title: "Build your load",
+    description: "Pick plates per side and see the total instantly.",
   },
   {
-    title: "Pick your plates",
-    description: "Tell us what plates your gym has.",
+    title: "Save your equipment",
+    description: "Set your default barbell and plate inventory.",
   },
   {
-    title: "Set your target weight",
-    description: "We calculate the perfect load per side.",
+    title: "Hit any target",
+    description: "Calculator shows the exact plates to load.",
   },
 ];
 
@@ -31,8 +32,15 @@ export default function Cta() {
   const fade = useRef(new Animated.Value(0)).current;
   const rise = useRef(new Animated.Value(16)).current;
   const router = useRouter();
+  const { onboardingComplete, isLoading } = useSettings();
 
   useEffect(() => {
+    if (isLoading) return;
+    if (onboardingComplete) {
+      router.replace("/calculator");
+      return;
+    }
+
     Animated.parallel([
       Animated.timing(fade, {
         toValue: 1,
@@ -45,7 +53,11 @@ export default function Cta() {
         useNativeDriver: true,
       }),
     ]).start();
-  }, [fade, rise]);
+  }, [fade, rise, isLoading, onboardingComplete, router]);
+
+  const handleContinue = () => {
+    router.replace("/(tabs)/settings");
+  };
 
   return (
     <SafeAreaView
@@ -106,7 +118,7 @@ export default function Cta() {
           </View>
           <Pressable
             style={[styles.primaryButton, { backgroundColor: colors.primary }]}
-            onPress={() => router.push("/barbells")}
+            onPress={handleContinue}
           >
             <Text style={[styles.primaryText, { color: colors.primaryText }]}>
               Continue
