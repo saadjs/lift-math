@@ -5,11 +5,15 @@ import { useThemeColor } from "../../utils/theme";
 interface EquipmentActionsProps {
   onSave: () => void;
   onReset: () => void;
+  primaryLabel?: string;
+  secondaryLabel?: string;
 }
 
 export default function EquipmentActions({
   onSave,
   onReset,
+  primaryLabel = "Save Equipment",
+  secondaryLabel = "Reset Plate Selection",
 }: EquipmentActionsProps) {
   const colors = useThemeColor();
 
@@ -25,12 +29,12 @@ export default function EquipmentActions({
           tintColor={colors.primaryText}
         />
         <Text style={[styles.primaryText, { color: colors.primaryText }]}>
-          Save Equipment
+          {primaryLabel}
         </Text>
       </Pressable>
       <Pressable style={styles.secondaryButton} onPress={onReset}>
         <Text style={[styles.secondaryText, { color: colors.textSecondary }]}>
-          Reset Plate Selection
+          {secondaryLabel}
         </Text>
       </Pressable>
     </View>

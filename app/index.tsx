@@ -118,7 +118,7 @@ export default function Index() {
           </Pressable>
           <Pressable
             style={styles.skipButton}
-            onPress={() => router.push("/barbells")}
+            onPress={() => router.push("/settings")}
           >
             <Text style={[styles.skipText, { color: colors.textSecondary }]}>
               Skip intro

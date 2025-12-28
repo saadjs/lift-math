@@ -1,24 +1,64 @@
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { useRouter } from "expo-router";
+import {
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+  useWindowDimensions,
+} from "react-native";
 import {
   getPlateColor,
   getPlateLabelSize,
   getPlateSize,
   getPlateTextColor,
+  platesByUnit,
 } from "../../utils/plates";
 
 interface BarbellVisualizationProps {
   unit: "LBS" | "KG";
-  platesPerSide: number[];
+  platesPerSideCounts: Record<string, number>;
 }
 
 export default function BarbellVisualization({
   unit,
-  platesPerSide,
+  platesPerSideCounts,
 }: BarbellVisualizationProps) {
-  const visiblePlates = platesPerSide;
+  const router = useRouter();
+  const { width } = useWindowDimensions();
+  const maxWidth = Math.max(260, width - 80);
 
-  const totalPlateWidth = visiblePlates.reduce(
-    (sum, plate) => sum + getPlateSize(unit, plate).width,
+  const displayPlates = platesByUnit[unit].reduce(
+    (acc, plate) => {
+      const count = platesPerSideCounts[String(plate)] ?? 0;
+      if (count <= 0) return acc;
+
+      const size = getPlateSize(unit, plate);
+      for (let i = 0; i < count; i += 1) {
+        if (acc.width + size.width <= maxWidth) {
+          acc.items.push({ plate, label: String(plate), count: 1 });
+          acc.width += size.width;
+        } else {
+          const remaining = count - i;
+          acc.items.push({
+            plate,
+            label: `${plate}x${remaining}`,
+            count: remaining,
+          });
+          acc.width += size.width;
+          break;
+        }
+      }
+      return acc;
+    },
+    {
+      items: [] as { plate: number; label: string; count: number }[],
+      width: 0,
+    },
+  );
+
+  const totalPlateWidth = displayPlates.items.reduce(
+    (sum, item) => sum + getPlateSize(unit, item.plate).width,
     0,
   );
   const contentWidth = Math.max(340, 60 + totalPlateWidth);
@@ -41,28 +81,39 @@ export default function BarbellVisualization({
           <View style={[styles.barbellShaft, { width: contentWidth - 20 }]} />
           <View style={styles.collar} />
           <View style={styles.plateStack}>
-            {visiblePlates.map((plate, index) => {
-              const size = getPlateSize(unit, plate);
-              const plateColor = getPlateColor(unit, plate);
-              const textColor = getPlateTextColor(unit, plate);
+            {displayPlates.items.map((item, index) => {
+              const size = getPlateSize(unit, item.plate);
+              const plateColor = getPlateColor(unit, item.plate);
+              const textColor = getPlateTextColor(unit, item.plate);
               return (
-                <View
-                  key={`${plate}-${index}`}
-                  style={[
+                <Pressable
+                  key={`${item.plate}-${index}`}
+                  style={({ pressed }) => [
                     styles.plate,
                     {
                       width: size.width,
                       height: size.height,
                       backgroundColor: plateColor,
                       borderColor: "rgba(0,0,0,0.1)",
+                      opacity: pressed ? 0.85 : 1,
+                      transform: [{ scale: pressed ? 0.98 : 1 }],
                     },
                   ]}
+                  onPress={() =>
+                    router.push({
+                      pathname: "/calculator/plate-details",
+                      params: {
+                        weight: String(item.plate),
+                        count: String(item.count),
+                      },
+                    })
+                  }
                 >
                   <View style={styles.plateLabelWrap}>
                     <Text
                       style={[
                         styles.plateLabel,
-                        getPlateLabelSize(unit, plate),
+                        getPlateLabelSize(unit, item.plate),
                         {
                           color: textColor,
                         },
@@ -71,10 +122,10 @@ export default function BarbellVisualization({
                       adjustsFontSizeToFit
                       minimumFontScale={0.6}
                     >
-                      {plate}
+                      {item.label}
                     </Text>
                   </View>
-                </View>
+                </Pressable>
               );
             })}
           </View>

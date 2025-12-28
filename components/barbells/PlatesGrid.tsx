@@ -7,12 +7,16 @@ interface PlatesGridProps {
   unit: "lbs" | "kgs";
   plateCounts: Record<string, number>;
   onPlateChange: (id: string, delta: number) => void;
+  title?: string;
+  pillText?: string;
 }
 
 export default function PlatesGrid({
   unit,
   plateCounts,
   onPlateChange,
+  title = "Available Plates",
+  pillText = "Plates owned",
 }: PlatesGridProps) {
   const colors = useThemeColor();
   const plateWeightsForUnit = plateWeights[unit];
@@ -21,11 +25,11 @@ export default function PlatesGrid({
     <View>
       <View style={styles.sectionRow}>
         <Text style={[styles.sectionTitle, { color: colors.text }]}>
-          Available Plates
+          {title}
         </Text>
         <View style={[styles.pill, { backgroundColor: colors.card }]}>
           <Text style={[styles.pillText, { color: colors.textSecondary }]}>
-            Plates owned
+            {pillText}
           </Text>
         </View>
       </View>

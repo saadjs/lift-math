@@ -13,16 +13,16 @@ import { useThemeColor } from "../utils/theme";
 
 const steps = [
   {
-    title: "Select your barbell",
-    description: "Choose the bar you lift with most often.",
+    title: "Build your load",
+    description: "Pick plates per side and see the total instantly.",
   },
   {
-    title: "Pick your plates",
-    description: "Tell us what plates your gym has.",
+    title: "Save your equipment",
+    description: "Set your default barbell and plate inventory.",
   },
   {
-    title: "Set your target weight",
-    description: "We calculate the perfect load per side.",
+    title: "Hit any target",
+    description: "Calculator shows the exact plates to load.",
   },
 ];
 
@@ -106,7 +106,7 @@ export default function Cta() {
           </View>
           <Pressable
             style={[styles.primaryButton, { backgroundColor: colors.primary }]}
-            onPress={() => router.push("/barbells")}
+            onPress={() => router.push("/settings")}
           >
             <Text style={[styles.primaryText, { color: colors.primaryText }]}>
               Continue
