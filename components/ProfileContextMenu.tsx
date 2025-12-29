@@ -8,7 +8,11 @@ import {
 } from "@expo/ui/swift-ui";
 import { frame, padding } from "@expo/ui/swift-ui/modifiers";
 import { Alert, StyleSheet } from "react-native";
-import { MAX_GYM_PROFILES, useSettings } from "../context/SettingsContext";
+import {
+  MAX_GYM_PROFILES,
+  MAX_PROFILE_NAME_LENGTH,
+  useSettings,
+} from "../context/SettingsContext";
 import { useThemeColor } from "../utils/theme";
 
 export default function ProfileContextMenu() {
@@ -24,13 +28,13 @@ export default function ProfileContextMenu() {
   const normalizeProfileName = (name: string) => {
     const trimmed = name.trim();
     if (!trimmed) return "";
-    return trimmed.slice(0, 12);
+    return trimmed.slice(0, MAX_PROFILE_NAME_LENGTH);
   };
 
   const handleRename = (profileId: string, currentName: string) => {
     Alert.prompt(
       "Rename Profile",
-      "Enter a new name (max 12 characters).",
+      `Enter a new name (max ${MAX_PROFILE_NAME_LENGTH} characters).`,
       [
         { text: "Cancel", style: "cancel" },
         {
@@ -52,7 +56,7 @@ export default function ProfileContextMenu() {
     if (!canCreateProfile) return;
     Alert.prompt(
       "New Gym Profile",
-      "Name this profile (max 12 characters).",
+      `Name this profile (max ${MAX_PROFILE_NAME_LENGTH} characters).`,
       [
         { text: "Cancel", style: "cancel" },
         {
