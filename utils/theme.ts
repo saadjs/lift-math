@@ -29,6 +29,7 @@ export const Colors = {
     plateLabel: "#566374",
     plateLabelAccent: "#ffffff",
     statusWarn: "#d97706",
+    danger: "#dc2626",
     sheet: "#ffffff",
   },
   dark: {
@@ -59,6 +60,7 @@ export const Colors = {
     plateLabel: "#566374",
     plateLabelAccent: "#e8f1ff",
     statusWarn: "#f6c24a",
+    danger: "#ef4444",
     sheet: "#121f2b",
   },
 };

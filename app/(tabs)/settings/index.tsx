@@ -86,15 +86,14 @@ export default function SettingsScreen() {
       <View
         style={[styles.background, { backgroundColor: colors.background }]}
       />
+      <View style={styles.headerContainer}>
+        <ProfileContextMenu />
+      </View>
       <ScrollView
         contentContainerStyle={styles.scrollContainer}
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.headerRow}>
-          <View style={styles.profileMenu}>
-            <ProfileContextMenu />
-          </View>
-        </View>
+        <View style={styles.headerSpacer} />
         <Text style={[styles.sectionTitle, { color: colors.textSecondary }]}>
           Units
         </Text>
@@ -206,15 +205,13 @@ const styles = StyleSheet.create({
     paddingTop: 6,
     gap: 16,
   },
-  headerRow: {
-    minHeight: 32,
-    justifyContent: "center",
+  headerContainer: {
+    paddingHorizontal: 20,
+    paddingTop: 6,
+    paddingBottom: 6,
   },
-  profileMenu: {
-    position: "absolute",
-    left: 0,
-    right: 0,
-    alignItems: "flex-start",
+  headerSpacer: {
+    minHeight: 8,
   },
   sectionTitle: {
     fontSize: 12,
