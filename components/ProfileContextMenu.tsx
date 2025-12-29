@@ -6,7 +6,7 @@ import {
   Image,
   Text,
 } from "@expo/ui/swift-ui";
-import { fixedSize, padding } from "@expo/ui/swift-ui/modifiers";
+import { frame, padding } from "@expo/ui/swift-ui/modifiers";
 import { Alert, StyleSheet } from "react-native";
 import { MAX_GYM_PROFILES, useSettings } from "../context/SettingsContext";
 import { useThemeColor } from "../utils/theme";
@@ -14,6 +14,10 @@ import { useThemeColor } from "../utils/theme";
 export default function ProfileContextMenu() {
   const colors = useThemeColor();
   const settings = useSettings();
+  const activeProfile =
+    settings.profiles.find(
+      (profile) => profile.id === settings.activeProfileId,
+    ) ?? settings.profiles[0];
   const canCreateProfile = settings.profiles.length < MAX_GYM_PROFILES;
   const canDeleteProfile = settings.profiles.length > 1;
 
@@ -31,7 +35,7 @@ export default function ProfileContextMenu() {
         { text: "Cancel", style: "cancel" },
         {
           text: "Save",
-          onPress: (name) => {
+          onPress: (name?: string) => {
             if (!name) return;
             const normalized = normalizeProfileName(name);
             if (!normalized) return;
@@ -53,7 +57,7 @@ export default function ProfileContextMenu() {
         { text: "Cancel", style: "cancel" },
         {
           text: "Create",
-          onPress: (name) => {
+          onPress: (name?: string) => {
             if (!name) return;
             const normalized = normalizeProfileName(name);
             if (!normalized) return;
@@ -91,12 +95,12 @@ export default function ProfileContextMenu() {
             color={colors.text}
             modifiers={[
               padding({ horizontal: 6, vertical: 4 }),
-              fixedSize({ horizontal: true }),
+              frame({ minWidth: 80 }),
             ]}
           >
             <HStack spacing={6} alignment="center">
               <Text color={colors.text} weight="semibold">
-                Gym Profile
+                {activeProfile?.name ?? "Profile"}
               </Text>
               <Image systemName="chevron.down" size={12} color={colors.text} />
             </HStack>
