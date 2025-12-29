@@ -1,10 +1,10 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import BarbellCarousel from "../../../components/barbells/BarbellCarousel";
 import PlatesGrid from "../../../components/barbells/PlatesGrid";
 import WarningToggle from "../../../components/barbells/WarningToggle";
-import ScreenHeader from "../../../components/ScreenHeader";
+import ProfileContextMenu from "../../../components/ProfileContextMenu";
 import { useSettings } from "../../../context/SettingsContext";
 import { barbells, getBarbellWeight } from "../../../utils/barbells";
 import { formatNumber } from "../../../utils/format";
@@ -15,41 +15,37 @@ export default function SettingsScreen() {
   const colors = useThemeColor();
   const settings = useSettings();
 
-  const [unit, setUnit] = useState<"lbs" | "kgs">(settings.unit);
-  const [selectedBar, setSelectedBar] = useState(settings.selectedBarId);
-  const [plateCounts, setPlateCounts] = useState(settings.plateCounts);
-  const [hideMissingPlatesMessage, setHideMissingPlatesMessage] = useState(
-    settings.hideMissingPlatesMessage,
-  );
+  const {
+    unit,
+    selectedBarId,
+    plateCounts,
+    hideMissingPlatesMessage,
+    setUnit,
+    setSelectedBarId,
+    setPlateCounts,
+    setHideMissingPlatesMessage,
+    setOnboardingComplete,
+  } = settings;
 
-  useEffect(() => {
-    setUnit(settings.unit);
-    setSelectedBar(settings.selectedBarId);
-    setPlateCounts(settings.plateCounts);
-    setHideMissingPlatesMessage(settings.hideMissingPlatesMessage);
-  }, [
-    settings.unit,
-    settings.selectedBarId,
-    settings.plateCounts,
-    settings.hideMissingPlatesMessage,
-  ]);
+  const markOnboardingComplete = () => {
+    setOnboardingComplete(true);
+  };
 
   const updatePlate = (id: string, delta: number) => {
-    setPlateCounts((current) => {
-      const nextValue = Math.max(0, (current[unit][id] ?? 0) + delta);
-      return {
-        ...current,
-        [unit]: {
-          ...current[unit],
-          [id]: nextValue,
-        },
-      };
+    const nextValue = Math.max(0, (plateCounts[unit][id] ?? 0) + delta);
+    setPlateCounts({
+      ...plateCounts,
+      [unit]: {
+        ...plateCounts[unit],
+        [id]: nextValue,
+      },
     });
+    markOnboardingComplete();
   };
 
   const defaultBarbell = useMemo(
-    () => barbells.find((barbell) => barbell.id === selectedBar),
-    [selectedBar],
+    () => barbells.find((barbell) => barbell.id === selectedBarId),
+    [selectedBarId],
   );
 
   const unitLabel = unit === "lbs" ? "LBS" : "KGS";
@@ -59,18 +55,18 @@ export default function SettingsScreen() {
       )} ${unitLabel.toLowerCase()}`
     : "Not Set";
 
-  useEffect(() => {
-    const weight = getBarbellWeight(selectedBar, unit);
-    settings.setUnit(unit);
-    settings.setBarbellWeight(weight);
-    settings.setSelectedBarId(selectedBar);
-    settings.setPlateCounts(plateCounts);
-    settings.setHideMissingPlatesMessage(hideMissingPlatesMessage);
-    settings.setOnboardingComplete(true);
-  }, [hideMissingPlatesMessage, plateCounts, selectedBar, settings, unit]);
+  const handleSelectBarbell = (id: string) => {
+    setSelectedBarId(id);
+    markOnboardingComplete();
+  };
+
+  const handleToggleWarnings = (hidden: boolean) => {
+    setHideMissingPlatesMessage(hidden);
+    markOnboardingComplete();
+  };
 
   const handleReset = () => {
-    setSelectedBar("standard-45");
+    setSelectedBarId("standard-45");
     setHideMissingPlatesMessage(false);
     setPlateCounts({
       lbs: Object.fromEntries(
@@ -80,6 +76,7 @@ export default function SettingsScreen() {
         plateWeights.kgs.map((weight) => [String(weight), 0]),
       ) as Record<string, number>,
     });
+    markOnboardingComplete();
   };
 
   return (
@@ -93,7 +90,11 @@ export default function SettingsScreen() {
         contentContainerStyle={styles.scrollContainer}
         showsVerticalScrollIndicator={false}
       >
-        <ScreenHeader title="SETTINGS" />
+        <View style={styles.headerRow}>
+          <View style={styles.profileMenu}>
+            <ProfileContextMenu />
+          </View>
+        </View>
         <Text style={[styles.sectionTitle, { color: colors.textSecondary }]}>
           Units
         </Text>
@@ -109,7 +110,10 @@ export default function SettingsScreen() {
                 styles.pill,
                 unit === "lbs" && { backgroundColor: colors.accent },
               ]}
-              onPress={() => setUnit("lbs")}
+              onPress={() => {
+                setUnit("lbs");
+                markOnboardingComplete();
+              }}
             >
               <Text
                 style={[
@@ -130,7 +134,10 @@ export default function SettingsScreen() {
                 styles.pill,
                 unit === "kgs" && { backgroundColor: colors.accent },
               ]}
-              onPress={() => setUnit("kgs")}
+              onPress={() => {
+                setUnit("kgs");
+                markOnboardingComplete();
+              }}
             >
               <Text
                 style={[
@@ -154,9 +161,9 @@ export default function SettingsScreen() {
         </Text>
         <BarbellCarousel
           barbells={barbells}
-          selectedBarId={selectedBar}
+          selectedBarId={selectedBarId}
           unit={unit}
-          onSelectBarbell={setSelectedBar}
+          onSelectBarbell={handleSelectBarbell}
         />
 
         <PlatesGrid
@@ -167,7 +174,7 @@ export default function SettingsScreen() {
 
         <WarningToggle
           hideMissingPlatesMessage={hideMissingPlatesMessage}
-          onToggle={setHideMissingPlatesMessage}
+          onToggle={handleToggleWarnings}
         />
 
         <Pressable
@@ -198,6 +205,16 @@ const styles = StyleSheet.create({
     paddingBottom: 32,
     paddingTop: 6,
     gap: 16,
+  },
+  headerRow: {
+    minHeight: 32,
+    justifyContent: "center",
+  },
+  profileMenu: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    alignItems: "flex-start",
   },
   sectionTitle: {
     fontSize: 12,

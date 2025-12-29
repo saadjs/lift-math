@@ -1,11 +1,10 @@
+import { useRouter } from "expo-router";
+import { SymbolView } from "expo-symbols";
 import { useMemo, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { SymbolView } from "expo-symbols";
-import { useRouter } from "expo-router";
 import PlatesGrid from "../../../components/barbells/PlatesGrid";
 import MissingPlatesNotice from "../../../components/calculator/MissingPlatesNotice";
-import ScreenHeader from "../../../components/ScreenHeader";
 import { useSettings } from "../../../context/SettingsContext";
 import { formatNumber } from "../../../utils/format";
 import { plateWeights } from "../../../utils/plates";
@@ -100,7 +99,6 @@ export default function EquipmentBuilder() {
         contentContainerStyle={styles.container}
         showsVerticalScrollIndicator={false}
       >
-        <ScreenHeader title="BUILDER" />
         <View style={[styles.summaryCard, { backgroundColor: colors.card }]}>
           <Text style={[styles.summaryTitle, { color: colors.textSecondary }]}>
             Load Builder
