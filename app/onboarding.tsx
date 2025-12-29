@@ -1,4 +1,5 @@
 import { useRouter } from "expo-router";
+import { SymbolView } from "expo-symbols";
 import { useEffect, useRef } from "react";
 import {
   Animated,
@@ -16,14 +17,17 @@ const steps = [
   {
     title: "Build your load",
     description: "Pick plates per side and see the total instantly.",
+    icon: "square.stack.3d.up",
   },
   {
-    title: "Save your equipment",
-    description: "Set your default barbell and plate inventory.",
+    title: "Save each gym",
+    description: "Store different plate inventories for every location.",
+    icon: "building.2.crop.circle",
   },
   {
     title: "Hit any target",
     description: "Calculator shows the exact plates to load.",
+    icon: "scope",
   },
 ];
 
@@ -58,7 +62,6 @@ export default function Cta() {
   const handleContinue = () => {
     router.replace("/(tabs)/settings");
   };
-
   return (
     <SafeAreaView
       style={[styles.safeArea, { backgroundColor: colors.background }]}
@@ -76,9 +79,20 @@ export default function Cta() {
             { opacity: fade, transform: [{ translateY: rise }] },
           ]}
         >
-          <Text style={[styles.title, { color: colors.text }]}>
-            LiftMath setup in minutes
-          </Text>
+          <View style={styles.titleRow}>
+            <View
+              style={[styles.titleIcon, { backgroundColor: colors.accent }]}
+            >
+              <SymbolView
+                name="figure.strengthtraining.traditional"
+                size={20}
+                tintColor={colors.primaryText}
+              />
+            </View>
+            <Text style={[styles.title, { color: colors.text }]}>
+              LiftMath setup in minutes
+            </Text>
+          </View>
           <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
             Follow three quick steps and LiftMath handles the math.
           </Text>
@@ -88,7 +102,7 @@ export default function Cta() {
               { backgroundColor: colors.card, shadowColor: colors.background },
             ]}
           >
-            {steps.map((step, index) => (
+            {steps.map((step) => (
               <View key={step.title} style={styles.stepRow}>
                 <View
                   style={[
@@ -96,9 +110,11 @@ export default function Cta() {
                     { backgroundColor: colors.stepBadge },
                   ]}
                 >
-                  <Text style={[styles.stepNumber, { color: colors.text }]}>
-                    {index + 1}
-                  </Text>
+                  <SymbolView
+                    name={step.icon}
+                    size={16}
+                    tintColor={colors.text}
+                  />
                 </View>
                 <View style={styles.stepText}>
                   <Text style={[styles.stepTitle, { color: colors.text }]}>
@@ -142,6 +158,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
     justifyContent: "center",
     paddingBottom: 40,
+    gap: 20,
   },
   container: {
     flex: 1,
@@ -152,6 +169,18 @@ const styles = StyleSheet.create({
     lineHeight: 32,
     fontWeight: "700",
     textAlign: "left",
+  },
+  titleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+  },
+  titleIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    alignItems: "center",
+    justifyContent: "center",
   },
   subtitle: {
     marginTop: 10,
@@ -180,10 +209,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     padding: 4,
-  },
-  stepNumber: {
-    fontSize: 14,
-    fontWeight: "700",
   },
   stepText: {
     flex: 1,

@@ -160,9 +160,9 @@ const styles = StyleSheet.create({
     elevation: 12,
   },
   imageInner: {
-    width: 210,
-    height: 210,
-    borderRadius: 22,
+    width: "100%",
+    height: "100%",
+    borderRadius: 28,
   },
   title: {
     marginTop: 28,

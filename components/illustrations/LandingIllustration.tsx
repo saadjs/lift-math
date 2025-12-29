@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import {
   getPlateColor,
@@ -10,18 +11,30 @@ const plates = [45, 35, 25, 10, 5, 2.5];
 
 export default function LandingIllustration() {
   const unit = "LBS" as const;
-  const shaftWidth = 210;
-  const collarWidth = 12;
+  const [stageWidth, setStageWidth] = useState(210);
+  const shaftWidth = stageWidth;
+  const collarWidth = 18;
+  const plateScale = 1.2;
   const totalPlateWidth = plates.reduce(
-    (sum, plate) => sum + getPlateSize(unit, plate).width,
+    (sum, plate) => sum + getPlateSize(unit, plate).width * plateScale,
     0,
   );
-  const plateStartX = Math.max(0, (shaftWidth - totalPlateWidth) / 2 + 8);
+  const baseSleeveGap = Math.max(0, (shaftWidth - totalPlateWidth) / 2);
+  const shiftRight = Math.min(14, baseSleeveGap);
+  const plateStartX = Math.max(0, baseSleeveGap + shiftRight);
   const collarX = Math.max(0, plateStartX - collarWidth);
 
   return (
     <View style={styles.container}>
-      <View style={styles.stage}>
+      <View
+        style={styles.stage}
+        onLayout={(event) => {
+          const nextWidth = event.nativeEvent.layout.width;
+          if (nextWidth > 0 && nextWidth !== stageWidth) {
+            setStageWidth(nextWidth);
+          }
+        }}
+      >
         <View style={[styles.shaft, { width: shaftWidth }]}>
           <View style={styles.texturedShaft}>
             {[-20, -5, 10, 25, 40, 55].map((offset) => (
@@ -37,15 +50,16 @@ export default function LandingIllustration() {
           {plates.map((plate, index) => {
             const size = getPlateSize(unit, plate);
             const textColor = getPlateTextColor(unit, plate);
-            const fontSize = getPlateLabelSize(unit, plate).fontSize;
+            const fontSize =
+              getPlateLabelSize(unit, plate).fontSize * plateScale;
             return (
               <View
                 key={`${plate}-${index}`}
                 style={[
                   styles.plate,
                   {
-                    width: size.width,
-                    height: size.height,
+                    width: size.width * plateScale,
+                    height: size.height * plateScale,
                     backgroundColor: getPlateColor(unit, plate),
                   },
                 ]}
@@ -76,13 +90,13 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   stage: {
-    width: 210,
+    width: "100%",
     height: 140,
     alignItems: "center",
     justifyContent: "center",
   },
   shaft: {
-    height: 12,
+    height: 16,
     borderRadius: 0,
     backgroundColor: "#bcc7d4",
     overflow: "hidden",
@@ -105,9 +119,8 @@ const styles = StyleSheet.create({
   },
   collar: {
     position: "absolute",
-    left: 18,
-    width: 12,
-    height: 48,
+    width: 18,
+    height: 62,
     borderRadius: 2,
     backgroundColor: "#8b949f",
     shadowColor: "#0b1420",
@@ -118,10 +131,9 @@ const styles = StyleSheet.create({
   },
   plateStack: {
     position: "absolute",
-    left: 30,
     flexDirection: "row",
     alignItems: "center",
-    paddingRight: 40,
+    paddingRight: 0,
   },
   plate: {
     borderRadius: 5,
