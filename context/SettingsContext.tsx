@@ -257,14 +257,6 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     setActiveProfileIdState(id);
   };
 
-  const getNextProfileName = (current: GymProfile[]) => {
-    let index = 1;
-    while (current.some((profile) => profile.name === `Gym ${index}`)) {
-      index += 1;
-    }
-    return `Gym ${index}`;
-  };
-
   const normalizeName = (name: string) => {
     const trimmed = name.trim();
     if (!trimmed) return "";
