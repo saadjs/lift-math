@@ -1,3 +1,4 @@
+import { useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Keyboard,
@@ -7,9 +8,7 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useLocalSearchParams } from "expo-router";
 import BarbellVisualization from "../../../components/calculator/BarbellVisualization";
-import CalculatorHeader from "../../../components/calculator/CalculatorHeader";
 import LoadSummarySheet from "../../../components/calculator/LoadSummarySheet";
 import MissingPlatesNotice from "../../../components/calculator/MissingPlatesNotice";
 import StatusIndicator from "../../../components/calculator/StatusIndicator";
@@ -170,8 +169,6 @@ export default function Calculator() {
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >
-          <CalculatorHeader />
-
           <TargetInput value={value} onChangeText={handleInput} unit={unit} />
 
           <MissingPlatesNotice visible={showMissingPlatesMessage} />
