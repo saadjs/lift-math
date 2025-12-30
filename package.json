@@ -8,7 +8,9 @@
     "lint": "expo lint",
     "lint:fix": "expo lint --fix",
     "android": "expo run:android",
-    "testflight": "eas build --platform ios --auto-submit"
+    "testflight": "eas build --platform ios --auto-submit",
+    "prepare": "husky",
+    "lint:staged": "lint-staged"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.3",
@@ -44,8 +46,19 @@
     "eslint-config-expo": "~10.0.0",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-prettier": "^5.5.4",
+    "husky": "^9.1.7",
+    "lint-staged": "^16.1.0",
     "prettier": "^3.7.4",
     "typescript": "~5.9.2"
+  },
+  "lint-staged": {
+    "*.{js,jsx,ts,tsx}": [
+      "pnpm exec eslint --fix",
+      "pnpm exec prettier --write"
+    ],
+    "*.{json,md,mdx,yml,yaml,css,scss}": [
+      "pnpm exec prettier --write"
+    ]
   },
   "private": true
 }
