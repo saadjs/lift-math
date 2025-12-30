@@ -62,6 +62,15 @@ export default function BarbellVisualization({
     0,
   );
   const contentWidth = Math.max(340, 60 + totalPlateWidth);
+  const shaftWidth = contentWidth - 20;
+  const collarWidth = 18;
+  const collarLeft = 20;
+  const plateStackLeft = collarLeft + collarWidth;
+  const knurlWidth = collarLeft;
+  const shaftTextureOffsets = Array.from(
+    { length: Math.ceil(knurlWidth / 20) + 2 },
+    (_, index) => -20 + index * 20,
+  );
 
   return (
     <View style={styles.barbellZone}>
@@ -78,9 +87,18 @@ export default function BarbellVisualization({
             justifyContent: "center",
           }}
         >
-          <View style={[styles.barbellShaft, { width: contentWidth - 20 }]} />
-          <View style={styles.collar} />
-          <View style={styles.plateStack}>
+          <View style={[styles.barbellShaft, { width: shaftWidth }]}>
+            <View style={[styles.barbellKnurl, { width: knurlWidth }]}>
+              {shaftTextureOffsets.map((offset) => (
+                <View
+                  key={offset}
+                  style={[styles.barbellShaftTexture, { left: offset }]}
+                />
+              ))}
+            </View>
+          </View>
+          <View style={[styles.collar, { left: collarLeft }]} />
+          <View style={[styles.plateStack, { left: plateStackLeft }]}>
             {displayPlates.items.map((item, index) => {
               const size = getPlateSize(unit, item.plate);
               const plateColor = getPlateColor(unit, item.plate);
@@ -143,12 +161,25 @@ const styles = StyleSheet.create({
   },
   barbellShaft: {
     height: 16,
-    borderRadius: 999,
+    borderRadius: 5,
     backgroundColor: "#bcc7d4",
+    overflow: "hidden",
+    position: "relative",
+  },
+  barbellKnurl: {
+    height: "100%",
+    overflow: "hidden",
+  },
+  barbellShaftTexture: {
+    position: "absolute",
+    top: -10,
+    width: 6,
+    height: 40,
+    backgroundColor: "rgba(0,0,0,0.12)",
+    transform: [{ rotate: "30deg" }],
   },
   collar: {
     position: "absolute",
-    left: 20,
     width: 18,
     height: 52,
     borderRadius: 2,
@@ -158,10 +189,10 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 3 },
     shadowRadius: 4,
     elevation: 2,
+    zIndex: 2,
   },
   plateStack: {
     position: "absolute",
-    left: 38,
     flexDirection: "row",
     alignItems: "center",
     paddingRight: 40,
