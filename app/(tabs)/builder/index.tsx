@@ -7,6 +7,7 @@ import PlatesGrid from "../../../components/barbells/PlatesGrid";
 import MissingPlatesNotice from "../../../components/calculator/MissingPlatesNotice";
 import { useSettings } from "../../../context/SettingsContext";
 import { formatNumber } from "../../../utils/format";
+import { TOP_TABS_OVERLAY_OFFSET } from "../../../utils/layout";
 import { plateWeights } from "../../../utils/plates";
 import { useThemeColor } from "../../../utils/theme";
 
@@ -87,6 +88,7 @@ export default function EquipmentBuilder() {
       kgs: { ...emptyCounts.kgs },
     });
   };
+  const topPadding = styles.container.paddingTop + TOP_TABS_OVERLAY_OFFSET;
 
   return (
     <SafeAreaView
@@ -96,7 +98,7 @@ export default function EquipmentBuilder() {
         style={[styles.background, { backgroundColor: colors.background }]}
       />
       <ScrollView
-        contentContainerStyle={styles.container}
+        contentContainerStyle={[styles.container, { paddingTop: topPadding }]}
         showsVerticalScrollIndicator={false}
       >
         <View style={[styles.summaryCard, { backgroundColor: colors.card }]}>

@@ -14,6 +14,7 @@ import MissingPlatesNotice from "../../../components/calculator/MissingPlatesNot
 import StatusIndicator from "../../../components/calculator/StatusIndicator";
 import TargetInput from "../../../components/calculator/TargetInput";
 import { useSettings } from "../../../context/SettingsContext";
+import { TOP_TABS_OVERLAY_OFFSET } from "../../../utils/layout";
 import { platesByUnit } from "../../../utils/plates";
 import { useThemeColor } from "../../../utils/theme";
 
@@ -154,6 +155,8 @@ export default function Calculator() {
     !settings.hideMissingPlatesMessage &&
     totalPlatesPerSide > 0 &&
     inventoryMissingForIdeal;
+  const topPadding =
+    styles.scrollContainer.paddingTop + TOP_TABS_OVERLAY_OFFSET;
 
   return (
     <SafeAreaView
@@ -165,7 +168,10 @@ export default function Calculator() {
 
       <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
         <ScrollView
-          contentContainerStyle={styles.scrollContainer}
+          contentContainerStyle={[
+            styles.scrollContainer,
+            { paddingTop: topPadding },
+          ]}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >

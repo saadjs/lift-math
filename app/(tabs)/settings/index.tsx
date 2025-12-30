@@ -8,6 +8,7 @@ import ProfileContextMenu from "../../../components/ProfileContextMenu";
 import { useSettings } from "../../../context/SettingsContext";
 import { barbells, getBarbellWeight } from "../../../utils/barbells";
 import { formatNumber } from "../../../utils/format";
+import { TOP_TABS_OVERLAY_OFFSET } from "../../../utils/layout";
 import { plateWeights } from "../../../utils/plates";
 import { useThemeColor } from "../../../utils/theme";
 
@@ -78,6 +79,8 @@ export default function SettingsScreen() {
     });
     markOnboardingComplete();
   };
+  const headerTopPadding =
+    styles.headerContainer.paddingTop + TOP_TABS_OVERLAY_OFFSET;
 
   return (
     <SafeAreaView
@@ -86,7 +89,7 @@ export default function SettingsScreen() {
       <View
         style={[styles.background, { backgroundColor: colors.background }]}
       />
-      <View style={styles.headerContainer}>
+      <View style={[styles.headerContainer, { paddingTop: headerTopPadding }]}>
         <ProfileContextMenu />
       </View>
       <ScrollView
