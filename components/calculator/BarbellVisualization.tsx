@@ -7,6 +7,7 @@ import {
   View,
   useWindowDimensions,
 } from "react-native";
+import { barbellVisualColors } from "../../utils/barbellVisuals";
 import {
   getPlateColor,
   getPlateLabelSize,
@@ -162,7 +163,7 @@ const styles = StyleSheet.create({
   barbellShaft: {
     height: 16,
     borderRadius: 5,
-    backgroundColor: "#bcc7d4",
+    backgroundColor: barbellVisualColors.shaft,
     overflow: "hidden",
     position: "relative",
   },
@@ -175,7 +176,7 @@ const styles = StyleSheet.create({
     top: -10,
     width: 6,
     height: 40,
-    backgroundColor: "rgba(0,0,0,0.12)",
+    backgroundColor: barbellVisualColors.knurlStripe,
     transform: [{ rotate: "30deg" }],
   },
   collar: {
@@ -183,7 +184,7 @@ const styles = StyleSheet.create({
     width: 18,
     height: 52,
     borderRadius: 2,
-    backgroundColor: "#8b949f",
+    backgroundColor: barbellVisualColors.collar,
     shadowColor: "#0b1420",
     shadowOpacity: 0.18,
     shadowOffset: { width: 0, height: 3 },

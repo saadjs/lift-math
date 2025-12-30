@@ -1,4 +1,5 @@
 import { StyleSheet, Text, View } from "react-native";
+import { barbellVisualColors } from "../../utils/barbellVisuals";
 import { useThemeColor } from "../../utils/theme";
 
 interface Barbell {
@@ -67,10 +68,7 @@ export default function BarbellCard({
                     : 32,
             },
           ]}
-        >
-          <View style={styles.barbellCollarLine} />
-          <View style={styles.barbellCollarLine} />
-        </View>
+        />
         <View style={styles.barbellSleeve} />
       </View>
 
@@ -116,7 +114,7 @@ const styles = StyleSheet.create({
   barbellShaft: {
     width: 160,
     height: 14,
-    backgroundColor: "#374151",
+    backgroundColor: barbellVisualColors.shaft,
     overflow: "hidden",
     position: "relative",
   },
@@ -125,16 +123,14 @@ const styles = StyleSheet.create({
     top: -10,
     width: 6,
     height: 40,
-    backgroundColor: "rgba(255,255,255,0.1)",
+    backgroundColor: barbellVisualColors.knurlStripe,
     transform: [{ rotate: "30deg" }],
   },
   barbellCollar: {
     width: 18,
     height: 48,
     borderRadius: 2,
-    backgroundColor: "#e5e7eb",
-    borderWidth: 1,
-    borderColor: "#d1d5db",
+    backgroundColor: barbellVisualColors.collar,
     flexDirection: "row",
     justifyContent: "space-evenly",
     alignItems: "center",
@@ -144,16 +140,10 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
     zIndex: 1,
   },
-  barbellCollarLine: {
-    width: 2,
-    height: "70%",
-    backgroundColor: "#9ca3af",
-    borderRadius: 1,
-  },
   barbellSleeve: {
     flex: 1,
     height: 14,
-    backgroundColor: "#bcc7d4",
+    backgroundColor: barbellVisualColors.shaft,
   },
   barbellContent: {
     flex: 1,
