@@ -53,3 +53,7 @@
 
 - Expo config lives in `app.json`; update it for app name, icons, or splash changes.
 - Avoid adding new native modules without verifying Expo compatibility.
+
+## Check the result
+
+Check the plate breakdown against the target weight. For a 45 lb bar and a 135 lb target, expect one 45 lb plate per side. Reopen the app to check changes to saved defaults.
